@@ -156,10 +156,15 @@
       '<div class="modal-head">' + head + '<button type="button" class="modal-x" data-close-modal aria-label="Close">' + SVG.close + "</button></div>" +
       '<div class="modal-body">' +
       '<div class="modal-project-head">' +
-      '<img class="modal-thumb" src="' + projectThumb(p) + '" alt="">' +
+      '<img class="modal-thumb' + (p.img ? " is-photo" : "") + '" src="' + projectThumb(p) + '" alt="">' +
       '<div><div class="modal-tagline">' + esc(p.tagline) + '</div><div class="modal-meta">' + esc(p.categoryLabel) + "</div></div>" +
       "</div>" +
-      "<p>" + esc(p.description) + "</p>" + tags +
+      "<p>" + esc(p.description) + "</p>" +
+      (p.shot ? '<img class="modal-shot" src="' + p.shot + '" alt="' + esc(p.name) + ' preview" loading="lazy">' : "") +
+      (p.facts && p.facts.length ? '<div class="dembed-fields modal-facts">' + p.facts.map(function (f) {
+        return '<div class="dfield"><div class="dfield-name">' + esc(f[0]) + '</div><div class="dfield-val">' + esc(f[1]) + "</div></div>";
+      }).join("") + "</div>" : "") +
+      tags +
       '<p class="modal-note">' + esc(p.note || "More details are coming soon.") + "</p>" +
       "</div>" +
       '<div class="modal-foot">' + footBtns.join("") + "</div>" +
@@ -392,6 +397,7 @@
 
   /* ---------- events ---------- */
   function bindEvents() {
+    $$("[data-close-modal]").forEach(function () { /* delegated */ });
     document.addEventListener("click", function (e) {
       var t = e.target;
       if (!(t instanceof Element)) return;
@@ -503,6 +509,7 @@
 
   /* ---------- boot ---------- */
   function boot() {
+    // textures as CSS variables
     var rootStyle = document.documentElement.style;
     ["stone", "deepslate", "dirt", "grass", "moss", "planks"].forEach(function (k) {
       rootStyle.setProperty("--tex-" + k, 'url("' + Pixel.texture(k) + '")');
