@@ -5,6 +5,8 @@
    ============================================================ */
 "use strict";
 
+  "use strict";
+
   var DATA = window.PORTFOLIO;
   var Pixel = window.Pixel;
   var PF = window.PixelFont;
@@ -79,7 +81,7 @@
 
   /* ---------- generated images ---------- */
   var IMG = {
-    owner: Pixel.avatar(DATA.owner.avatar.seed, DATA.owner.avatar.palette),
+    owner: "assets/img/owner.webp",
     bot: Pixel.avatar(DATA.bot.avatar.seed, DATA.bot.avatar.palette),
     guildHQ: Pixel.thumb("logo", ["#5865f2", "#3b43b5"]),
     guildOre: Pixel.thumb("creeper", ["#1f4a22", "#173a1a"]),
@@ -95,7 +97,7 @@
     }
     return iconCache[key];
   }
-  function projectThumb(p) { return Pixel.thumb(p.thumb.icon, p.thumb.bg); }
+  function projectThumb(p) { return p.img || Pixel.thumb(p.thumb.icon, p.thumb.bg); }
 
   /* ---------- state ---------- */
   var state = {
@@ -165,16 +167,6 @@
       body + "</div>";
   }
 
-  /* Channel content (message builders) lives in assets/js/channels.js */
-  var UI = window.createChannels({
-    DATA: DATA, PF: PF, esc: esc, md: md, cv2: cv2, sec: sec, cv2div: cv2div, actions: actions,
-    btn: btn, oreBtn: oreBtn, tagRow: tagRow, cmdListHtml: cmdListHtml, orePanel: orePanel,
-    IMG: IMG, ico: ico, projectThumb: projectThumb, project: project, mkMsg: mkMsg, state: state,
-  });
-  var CHANNELS = UI.CHANNELS;
-  var projectListHtml = UI.projectListHtml;
-  var cameoTrackerHtml = UI.cameoTrackerHtml;
-
   /* ---------- message shells ---------- */
   function messageShell(msg, guild) {
     var isUser = msg.kind === "user";
@@ -198,6 +190,16 @@
       (msg.ephemeral ? '<span class="eph-tag" title="Only visible on this page">Only you can see this</span>' : "") +
       '</div><div class="msg-content">' + msg.html + "</div></div></article>";
   }
+
+  /* Channel content (message builders) lives in assets/js/channels.js */
+  var UI = window.createChannels({
+    DATA: DATA, PF: PF, esc: esc, md: md, cv2: cv2, sec: sec, cv2div: cv2div, actions: actions,
+    btn: btn, oreBtn: oreBtn, tagRow: tagRow, cmdListHtml: cmdListHtml, orePanel: orePanel,
+    IMG: IMG, ico: ico, projectThumb: projectThumb, project: project, mkMsg: mkMsg, state: state,
+  });
+  var CHANNELS = UI.CHANNELS;
+  var projectListHtml = UI.projectListHtml;
+  var cameoTrackerHtml = UI.cameoTrackerHtml;
 
   /* ---------- message store ---------- */
   function mkMsg(kind, html, extra) {
@@ -288,15 +290,27 @@
     pending[channelId] = (pending[channelId] || 0) + 1;
     if (state.channelId === channelId) updateTyping();
     setTimeout(function () {
-      pending[channelId] = Math.max(0, (pending[channelId] || 0) - 1);
+      pending[channelId] = Math.max(0, (pending[channelId] || 1) - 1);
       if (state.channelId === channelId) updateTyping();
       pushMessage(channelId, msg);
     }, delay);
   }
 
+  /* ---------- bot command packs (assets/js/bots.js) ---------- */
+  window.Bots = window.createBots({
+    DATA: DATA, PF: PF, esc: esc, md: md, cv2: cv2, sec: sec, cv2div: cv2div, actions: actions,
+    btn: btn, oreBtn: oreBtn, tagRow: tagRow, orePanel: orePanel, IMG: IMG, ico: ico,
+    projectThumb: projectThumb, project: project, reply: reply, state: state, store: store,
+    toast: toast, themeOfChannel: themeOfChannel, curChannel: curChannel,
+  });
+
   /* ---------- cameos ---------- */
   function cameoCardHtml(c, first, theme) {
     var count = DATA.cameos.length;
+    var media = c.media
+      ? '<div class="cameo-shots">' + c.media.map(function (m) { return '<img src="' + m.src + '" alt="' + esc(m.alt) + '" loading="lazy">'; }).join("") + "</div>"
+      : "";
+    var extra = window.Bots ? Bots.cameoLinks(c, theme) : "";
     var items = c.items
       ? '<div class="tag-row' + (theme === "ore" ? " tag-ore" : "") + '">' + c.items.map(function (t) {
           return '<span class="' + (theme === "ore" ? "ore-tag" : "tag") + '">' + esc(t) + "</span>";
@@ -308,8 +322,8 @@
         '<div class="ore-panel-head">' + PF.img("CAMEO FOUND", { scale: 2, color: "#ffd24a" }) +
         '<span class="ore-chip">' + c.emoji + " " + esc(c.name) + "</span></div>" +
         '<div class="ore-split">' +
-        '<div class="ore-text"><p><strong>' + esc(c.name) + "</strong></p><p>" + esc(c.tagline) + "</p><p>" + esc(c.description || "") + "</p>" + items + tags + "</div>" +
-        '<img class="ore-big-art" src="' + projectThumb(c) + '" alt="">' +
+        '<div class="ore-text"><p><strong>' + esc(c.name) + "</strong></p><p>" + esc(c.tagline) + "</p><p>" + esc(c.description || "") + "</p>" + media + items + tags + extra + "</div>" +
+        '<img class="ore-big-art' + (c.img ? " is-photo" : "") + '" src="' + projectThumb(c) + '" alt="">' +
         "</div>" +
         '<div class="ore-note">Cameo ' + state.cameos.size + " of " + count + " found \u00B7 <button type=\"button\" class=\"link-btn ore-link\" data-goto=\"cameo-hunt\">cameo-hunt</button></div>" +
         "</div>";
@@ -319,8 +333,8 @@
       sec(
         '<div class="cv2-h1">' + heading + "</div>" +
         '<div class="proj-tag">' + esc(c.tagline) + "</div>" +
-        '<div class="msg-text">' + esc(c.description || "") + "</div>" + items + tags,
-        '<img class="cv2-thumb" src="' + projectThumb(c) + '" alt="">'
+        '<div class="msg-text">' + esc(c.description || "") + "</div>" + media + items + tags + extra,
+        '<img class="cv2-thumb' + (c.img ? " is-photo" : "") + '" src="' + projectThumb(c) + '" alt="">'
       ) + cv2div() +
       '<div class="cv2-note">' + (first ? "Added to your cameo collection." : "You already found this one.") +
       " " + state.cameos.size + " of " + count + ' found \u00B7 <button type="button" class="link-btn" data-goto="cameo-hunt">Open cameo hunt</button></div>',
@@ -407,6 +421,8 @@
     var theme = themeOfChannel(ch);
     var name = cmd.name;
     var chId = ch;
+
+    if (window.Bots && Bots.has(name)) { Bots.run(name, args, ch); return; }
 
     if (name === "help") { reply(chId, null, { html: helpHtml(theme) }); return; }
 
@@ -542,6 +558,7 @@
       ? '<div class="ore-panel ore-user-panel"><div class="ore-text">' + md(text) + "</div></div>"
       : '<div class="msg-text">' + md(text) + "</div>";
     pushMessage(ch, { kind: "user", html: html });
+    if (window.Bots) Bots.onUserMessage(text, ch);
     handleUserText(text, ch);
   }
 
