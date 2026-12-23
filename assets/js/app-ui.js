@@ -1,0 +1,523 @@
+/* ============================================================
+   Eandab0t portfolio - app core, part 2 of 2:
+   select menus, modal, shell rendering, routing, composer, events, boot.
+   ============================================================ */
+"use strict";
+
+  /* ---------- custom select menu ---------- */
+  function closeAllSelects() {
+    if (openSelect) { openSelect.close(); openSelect = null; }
+  }
+  function mountSelect(host, cfg) {
+    var value = cfg.value == null ? null : cfg.value;
+    var wrap = document.createElement("div");
+    wrap.className = "dselect";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dselect-btn";
+    btn.setAttribute("aria-haspopup", "listbox");
+    btn.setAttribute("aria-expanded", "false");
+    var menu = document.createElement("div");
+    menu.className = "dselect-menu";
+    menu.setAttribute("role", "listbox");
+    menu.hidden = true;
+    var isOpen = false;
+    var api = {};
+
+    function optionById(v) { return cfg.options.find(function (o) { return o.value === v; }); }
+    function renderButton() {
+      var o = value != null ? optionById(value) : null;
+      btn.innerHTML = '<span class="dselect-value' + (o ? "" : " placeholder") + '">' + esc(o ? o.title : (cfg.placeholder || "Select\u2026")) + "</span>" + SVG.chevron;
+    }
+    function close() {
+      isOpen = false;
+      menu.hidden = true;
+      wrap.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+      if (openSelect === api) openSelect = null;
+    }
+    function open() {
+      closeAllSelects();
+      menu.innerHTML = cfg.options.map(function (o) {
+        var sel = o.value === value;
+        return '<button type="button" class="dselect-opt' + (sel ? " sel" : "") + '" role="option" aria-selected="' + sel + '" data-value="' + esc(o.value) + '">' +
+          '<span class="opt-check">' + (sel ? SVG.check : "") + "</span>" +
+          '<span class="opt-text"><span class="dselect-opt-title">' + esc(o.title) + "</span>" +
+          (o.desc ? '<span class="dselect-opt-desc">' + esc(o.desc) + "</span>" : "") + "</span></button>";
+      }).join("");
+      var r = btn.getBoundingClientRect();
+      var width = Math.max(r.width, 250);
+      width = Math.min(width, window.innerWidth - 16);
+      var left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
+      menu.style.width = width + "px";
+      menu.style.left = left + "px";
+      menu.style.maxHeight = "none";
+      menu.style.top = "0px";
+      menu.hidden = false;
+      var natural = Math.min(menu.scrollHeight, 300);
+      var below = window.innerHeight - r.bottom - 12;
+      var above = r.top - 12;
+      if (below >= Math.min(natural, 150) || below >= above) {
+        menu.style.maxHeight = Math.max(110, Math.min(300, below)) + "px";
+        menu.style.top = (r.bottom + 4) + "px";
+      } else {
+        var h = Math.max(110, Math.min(300, above));
+        menu.style.maxHeight = h + "px";
+        menu.style.top = Math.max(8, r.top - Math.min(menu.scrollHeight, h) - 4) + "px";
+      }
+      isOpen = true;
+      openSelect = api;
+      wrap.classList.add("open");
+      btn.setAttribute("aria-expanded", "true");
+    }
+
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (isOpen) close(); else open();
+    });
+    menu.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var opt = e.target.closest(".dselect-opt");
+      if (!opt) return;
+      var v = opt.dataset.value;
+      value = v;
+      renderButton();
+      close();
+      if (cfg.onChange) cfg.onChange(v);
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    host.replaceChildren(wrap);
+    api.close = close;
+    api.reset = function () { value = cfg.value == null ? null : cfg.value; renderButton(); };
+    host._reset = api.reset;
+    renderButton();
+  }
+  function hydrateWidgets(root) {
+    $$("[data-select]", root).forEach(function (host) {
+      if (host.dataset.mounted) return;
+      host.dataset.mounted = "1";
+      var name = host.dataset.select;
+      if (name === "welcome-jump") {
+        mountSelect(host, {
+          options: DATA.welcomeJumps.map(function (j) { return { value: j.value, title: j.emoji + "  " + j.label, desc: j.description }; }),
+          placeholder: "Choose a destination\u2026",
+          onChange: function (v) { if (v) go(v); },
+        });
+      } else if (name === "project-filter") {
+        mountSelect(host, {
+          options: DATA.categories.map(function (c) { return { value: c.id, title: c.emoji + "  " + c.label }; }),
+          value: state.projectFilter,
+          onChange: function (v) { state.projectFilter = v; updateMessage("projects", "project-list", projectListHtml()); },
+        });
+      } else if (name === "cameo-clues") {
+        mountSelect(host, {
+          options: cameoClueOptions(),
+          placeholder: "Choose a clue\u2026",
+          onChange: function (v) {
+            if (!v) return;
+            showCameoClue(v);
+            if (host._reset) host._reset();
+          },
+        });
+      }
+    });
+  }
+
+  /* ---------- modal ---------- */
+  var lastFocus = null;
+  function closeModal() {
+    var layer = $("#modalLayer");
+    if (layer.hidden) return;
+    layer.classList.remove("open");
+    layer.hidden = true;
+    layer.innerHTML = "";
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
+    lastFocus = null;
+  }
+  function openProjectModal(id) {
+    var p = project(id);
+    if (!p) return;
+    var ore = isOre();
+    var layer = $("#modalLayer");
+    var tags = tagRow(p.tags, ore ? "tag-ore" : "");
+    var footBtns = [];
+    (p.actions || []).forEach(function (a) {
+      footBtns.push(btn(esc(a.label), 'data-modal-goto="' + esc(a.channel) + '"', a.style || "secondary"));
+    });
+    (p.links || []).forEach(function (l) {
+      footBtns.push('<a class="dbtn dbtn-secondary" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + " \u2197</a>");
+    });
+    footBtns.push(btn("Close", "data-close-modal", "primary"));
+    var head = ore
+      ? PF.img(p.name, { scale: 2, color: "#ffe08a" })
+      : '<h2 class="modal-title" id="modalTitle">' + esc(p.name) + "</h2>";
+    layer.innerHTML = '<div class="modal' + (ore ? " ore-modal" : "") + '" role="dialog" aria-modal="true" aria-labelledby="modalTitle">' +
+      '<div class="modal-head">' + head + '<button type="button" class="modal-x" data-close-modal aria-label="Close">' + SVG.close + "</button></div>" +
+      '<div class="modal-body">' +
+      '<div class="modal-project-head">' +
+      '<img class="modal-thumb" src="' + projectThumb(p) + '" alt="">' +
+      '<div><div class="modal-tagline">' + esc(p.tagline) + '</div><div class="modal-meta">' + esc(p.categoryLabel) + "</div></div>" +
+      "</div>" +
+      "<p>" + esc(p.description) + "</p>" + tags +
+      '<p class="modal-note">' + esc(p.note || "More details are coming soon.") + "</p>" +
+      "</div>" +
+      '<div class="modal-foot">' + footBtns.join("") + "</div>" +
+      "</div>";
+    layer.hidden = false;
+    lastFocus = document.activeElement;
+    layer.classList.add("open");
+    setTimeout(function () { var b = $(".modal-x", layer); if (b) b.focus(); }, 30);
+  }
+
+  /* ---------- shell rendering ---------- */
+  function renderRail() {
+    var found = state.cameos.size, total = DATA.cameos.length;
+    var html = DATA.guilds.map(function (g) {
+      var active = g.id === state.guildId;
+      var icon = g.icon === "creeper" ? IMG.guildOre : IMG.guildHQ;
+      return '<button type="button" class="rail-btn' + (active ? " active" : "") + '" data-guild="' + g.id + '" aria-label="' + esc(g.name) + '" title="' + esc(g.name) + '"' + (active ? ' aria-current="true"' : "") + '><img src="' + icon + '" alt=""></button>';
+    }).join("");
+    html += '<span class="rail-sep" aria-hidden="true"></span>';
+    html += '<button type="button" class="rail-btn rail-hunt' + (state.channelId === "cameo-hunt" ? " active" : "") + (found >= total ? " complete" : "") +
+      '" data-goto="cameo-hunt" aria-label="Cameo hunt" title="Cameo hunt"><img src="' + Pixel.icon("star") + '" alt=""><span class="rail-badge">' + found + "/" + total + "</span></button>";
+    $("#rail").innerHTML = html;
+  }
+
+  function renderSidebar() {
+    var g = curGuild();
+    var head = $("#sidebarHead");
+    if (g.theme === "ore") {
+      head.innerHTML = PF.img(g.short || g.name, { scale: 2, color: "#ffe08a" });
+    } else {
+      head.innerHTML = '<span class="side-name">' + esc(g.name) + '</span><img class="side-mark" src="' + Pixel.icon("star") + '" width="16" height="16" alt="">';
+    }
+    var groups = [];
+    g.channels.forEach(function (c) {
+      var grp = groups.find(function (x) { return x.name === c.group; });
+      if (!grp) { grp = { name: c.group, items: [] }; groups.push(grp); }
+      grp.items.push(c);
+    });
+    $("#channelList").innerHTML = groups.map(function (grp) {
+      return '<div class="ch-group"><div class="ch-label">' + esc(grp.name) + "</div>" +
+        grp.items.map(function (c) {
+          var active = c.id === state.channelId;
+          var mark = g.theme === "ore" && c.icon ? ico(c.icon, 18) : SVG.hash;
+          return '<button type="button" class="ch' + (active ? " active" : "") + '" data-goto="' + c.id + '"' + (active ? ' aria-current="page"' : "") + ">" + mark + '<span class="ch-name">' + esc(c.name) + "</span></button>";
+        }).join("") + "</div>";
+    }).join("");
+  }
+
+  function renderCameoChip() {
+    var el = $("#cameoChip");
+    if (!el) return;
+    var found = state.cameos.size, total = DATA.cameos.length;
+    el.innerHTML = ico("star", 16) + '<span class="chip-text">Cameos</span><span class="chip-count">' + found + "/" + total + "</span>";
+    el.setAttribute("aria-label", "Cameo hunt: " + found + " of " + total + " found");
+    el.classList.toggle("complete", found >= total);
+  }
+
+  function renderHeader() {
+    var g = curGuild(), c = curChannel();
+    var app = $("#app");
+    app.dataset.theme = g.theme;
+    app.classList.toggle("ore-hq", g.id === "hq" && state.oreHQ);
+    var titleEl = $("#hdrTitle"), hashEl = $("#hdrHash");
+    if (g.theme === "ore") {
+      hashEl.hidden = true;
+      titleEl.innerHTML = PF.img("# " + c.name, { scale: 2, color: "#ffffff" });
+    } else {
+      hashEl.hidden = false;
+      titleEl.textContent = c.name;
+    }
+    $("#hdrTopic").textContent = c.topic || "";
+    $("#input").placeholder = "Message #" + c.name;
+    document.title = "#" + c.name + " \u00B7 " + g.name + " \u00B7 " + DATA.owner.name;
+    renderCameoChip();
+  }
+
+  function renderMembers() {
+    var fusionFound = state.cameos.has("fusionstudio");
+    $("#members").innerHTML =
+      '<div class="mem-group"><span>Owner</span><span class="mem-count">1</span></div>' +
+      '<button type="button" class="member" data-cameo="fusionstudio" aria-label="' + esc(DATA.owner.name) + ' \u2014 ' + (fusionFound ? "online" : "idle") + '">' +
+      '<span class="mem-avatar"><img class="avatar avatar-32" src="' + IMG.owner + '" alt=""><span class="status-dot ' + (fusionFound ? "online" : "idle") + '"></span></span>' +
+      '<span class="mem-info"><span class="mem-name">' + esc(DATA.owner.name) + '</span><span class="mem-sub">' + esc(DATA.owner.status) + "</span></span>" +
+      "</button>" +
+      '<div class="mem-group"><span>Bots</span><span class="mem-count">1</span></div>' +
+      '<div class="member member-static">' +
+      '<span class="mem-avatar"><img class="avatar avatar-32" src="' + IMG.bot + '" alt=""><span class="status-dot online"></span></span>' +
+      '<span class="mem-info"><span class="mem-name">' + esc(DATA.bot.name) + "</span>" + '<span class="mem-bot">' + SVG.bot + "BOT</span></span>" +
+      "</div>" +
+      '<div class="mem-foot">Everything here runs in your browser. No trackers, no outside calls.</div>';
+  }
+
+  function renderAll() {
+    renderRail();
+    renderSidebar();
+    renderHeader();
+    renderMembers();
+  }
+
+  /* ---------- routing ---------- */
+  function parseHash() {
+    var m = location.hash.match(/^#\/([a-z0-9-]+)\/([a-z0-9-]+)$/i);
+    if (!m) return null;
+    var g = guildById(m[1]);
+    if (!g) return null;
+    var c = g.channels.find(function (x) { return x.id === m[2]; });
+    if (!c) return null;
+    return c.id;
+  }
+  function go(channelId) {
+    var found = channelById(channelId);
+    if (!found) return;
+    var target = "#/" + found.guild.id + "/" + found.channel.id;
+    if (location.hash === target) openChannel(channelId);
+    else location.hash = target;
+  }
+  function openChannel(channelId) {
+    var found = channelById(channelId);
+    if (!found) return;
+    state.guildId = found.guild.id;
+    state.channelId = found.channel.id;
+    ensureChannel(channelId);
+    hidePopovers();
+    hideSlash();
+    closeAllSelects();
+    closeModal();
+    var app = $("#app");
+    app.classList.remove("sidebar-open");
+    if (window.innerWidth < 1100) app.classList.remove("members-open");
+    var canon = "#/" + found.guild.id + "/" + found.channel.id;
+    if (location.hash !== canon) { try { history.replaceState(null, "", canon); } catch (e) { /* ignore */ } }
+    renderAll();
+    renderMessages();
+    updateTyping();
+  }
+
+  /* ---------- composer bits ---------- */
+  function autosize() {
+    var input = $("#input");
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 140) + "px";
+  }
+  function hidePopovers() {
+    ["emojiPop", "stickerPop"].forEach(function (id) {
+      var p = document.getElementById(id);
+      if (p) p.hidden = true;
+    });
+    ["emojiBtn", "plusBtn"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.setAttribute("aria-expanded", "false");
+    });
+  }
+  function togglePop(id, btnId) {
+    var pop = document.getElementById(id);
+    var wasHidden = pop.hidden;
+    hidePopovers();
+    if (wasHidden) {
+      pop.hidden = false;
+      document.getElementById(btnId).setAttribute("aria-expanded", "true");
+    }
+  }
+  function insertAtCursor(text) {
+    var input = $("#input");
+    var start = input.selectionStart == null ? input.value.length : input.selectionStart;
+    var end = input.selectionEnd == null ? input.value.length : input.selectionEnd;
+    input.value = input.value.slice(0, start) + text + input.value.slice(end);
+    var pos = start + text.length;
+    input.focus();
+    try { input.setSelectionRange(pos, pos); } catch (e) { /* ignore */ }
+    autosize();
+    renderSlash(input.value);
+  }
+
+  var slashItems = [];
+  var slashIndex = 0;
+  function hideSlash() {
+    var pop = $("#slashPop");
+    if (pop) pop.hidden = true;
+    slashItems = [];
+    slashIndex = 0;
+  }
+  function renderSlash(value) {
+    var pop = $("#slashPop");
+    if (value.charAt(0) !== "/" || /\s/.test(value)) { hideSlash(); return; }
+    var q = value.slice(1).toLowerCase();
+    slashItems = DATA.commands.filter(function (c) { return c.name.indexOf(q) === 0; });
+    if (!slashItems.length) { hideSlash(); return; }
+    if (slashIndex >= slashItems.length) slashIndex = 0;
+    pop.innerHTML = '<div class="slash-head">Commands</div>' + slashItems.map(function (c, i) {
+      return '<button type="button" class="slash-item' + (i === slashIndex ? " sel" : "") + '" data-slash="' + c.name + '" role="option" aria-selected="' + (i === slashIndex) + '">' +
+        '<span class="slash-cmd">/' + esc(c.name) + (c.args ? " " + esc(c.args) : "") + "</span>" +
+        '<span class="slash-desc">' + esc(c.description) + "</span></button>";
+    }).join("");
+    pop.hidden = false;
+  }
+  function completeSlash(name) {
+    var input = $("#input");
+    input.value = "/" + name + " ";
+    hideSlash();
+    input.focus();
+    autosize();
+  }
+  function moveSlash(dir) {
+    if (!slashItems.length) return;
+    slashIndex = (slashIndex + dir + slashItems.length) % slashItems.length;
+    $$(".slash-item", $("#slashPop")).forEach(function (el, i) {
+      el.classList.toggle("sel", i === slashIndex);
+      el.setAttribute("aria-selected", i === slashIndex ? "true" : "false");
+    });
+  }
+
+  /* ---------- static popovers ---------- */
+  function buildPopovers() {
+    var emojis = ["\u{1F600}", "\u{1F602}", "\u{1F60E}", "\u{1F914}", "\u{1F440}", "\u{1F525}", "\u2728", "\u{1F48E}", "\u26CF\uFE0F", "\u{1F9F1}", "\u{1F33F}", "\u26A1", "\u{1F3B2}", "\u{1F680}", "\u{1F916}", "\u{1F6E0}\uFE0F", "\u2764\uFE0F", "\u{1F389}"];
+    $("#emojiPop").innerHTML = '<div class="pop-title">Emoji</div><div class="emoji-grid">' +
+      emojis.map(function (e) { return '<button type="button" class="emoji-item" data-emoji="' + e + '" aria-label="Insert ' + e + '">' + e + "</button>"; }).join("") +
+      '<button type="button" class="emoji-item emoji-secret" data-cameo="soundloom" aria-label="A pixel note">' + ico("note", 26) + "</button>" +
+      "</div>";
+    var stickers = [
+      { name: "tidy-sheet", bg: ["#f59e0b", "#7a4206"] },
+      { name: "csvledger", bg: ["#22c55e", "#14532d"] },
+      { name: "market-day", bg: ["#ef4444", "#7f1d1d"] },
+      { name: "studio-notebook", bg: ["#3b82f6", "#1e3a8a"] },
+    ];
+    $("#stickerPop").innerHTML = '<div class="pop-title">Stickers</div><div class="sticker-grid">' +
+      stickers.map(function (s) {
+        return '<button type="button" class="sticker" data-cameo="deskwell" aria-label="' + s.name + '"><img src="' + Pixel.thumb("grid", s.bg) + '" alt=""><span>' + s.name + "</span></button>";
+      }).join("") + "</div>";
+  }
+
+  /* ---------- events ---------- */
+  function bindEvents() {
+    document.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!(t instanceof Element)) return;
+      if (openSelect) openSelect.close();
+
+      if (t.closest("[data-close-modal]")) { closeModal(); return; }
+      if (t === $("#modalLayer")) { closeModal(); return; }
+      var mg = t.closest("[data-modal-goto]");
+      if (mg) { closeModal(); go(mg.dataset.modalGoto); return; }
+
+      if (t.closest("#menuBtn")) { $("#app").classList.toggle("sidebar-open"); return; }
+      if (t.closest("#membersBtn")) { $("#app").classList.toggle("members-open"); return; }
+      if (t.closest("#scrim")) { $("#app").classList.remove("sidebar-open", "members-open"); return; }
+      if (t.closest("#emojiBtn")) { togglePop("emojiPop", "emojiBtn"); return; }
+      if (t.closest("#plusBtn")) { togglePop("stickerPop", "plusBtn"); return; }
+
+      var cameoEl = t.closest("[data-cameo]");
+      if (cameoEl) { handleSpotClick(cameoEl); return; }
+
+      var emojiBtn = t.closest("[data-emoji]");
+      if (emojiBtn) { insertAtCursor(emojiBtn.dataset.emoji); hidePopovers(); return; }
+
+      var gotoEl = t.closest("[data-goto]");
+      if (gotoEl) { go(gotoEl.dataset.goto); return; }
+
+      var guildEl = t.closest("[data-guild]");
+      if (guildEl) { var g = guildById(guildEl.dataset.guild); if (g) go(g.home); return; }
+
+      var projEl = t.closest("[data-project]");
+      if (projEl) { openProjectModal(projEl.dataset.project); return; }
+
+      var qc = t.closest("[data-quickcmd]");
+      if (qc) { runQuick(qc.dataset.quickcmd); return; }
+
+      var sl = t.closest("[data-slash]");
+      if (sl) { completeSlash(sl.dataset.slash); return; }
+
+      var react = t.closest('[data-action="react"]');
+      if (react) {
+        var me = react.classList.toggle("me");
+        react.setAttribute("aria-pressed", me ? "true" : "false");
+        var cEl = $(".react-c", react);
+        cEl.textContent = String(parseInt(cEl.textContent, 10) + (me ? 1 : -1));
+        return;
+      }
+
+      var spr = t.closest(".spoiler");
+      if (spr) { spr.classList.toggle("revealed"); return; }
+
+      if (!t.closest(".popover")) hidePopovers();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        if (!$("#modalLayer").hidden) { closeModal(); return; }
+        if (openSelect) { closeAllSelects(); return; }
+        hidePopovers();
+        hideSlash();
+        var app = $("#app");
+        app.classList.remove("sidebar-open", "members-open");
+        return;
+      }
+      var spr = e.target.closest && e.target.closest(".spoiler");
+      if (spr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); spr.classList.toggle("revealed"); }
+    });
+
+    var input = $("#input");
+    input.addEventListener("input", function () {
+      autosize();
+      if (input.value.charAt(0) === "/") { slashIndex = 0; renderSlash(input.value); } else hideSlash();
+    });
+    input.addEventListener("keydown", function (e) {
+      var pop = $("#slashPop");
+      var open = pop && !pop.hidden;
+      if (open) {
+        if (e.key === "ArrowDown") { e.preventDefault(); moveSlash(1); return; }
+        if (e.key === "ArrowUp") { e.preventDefault(); moveSlash(-1); return; }
+        if (e.key === "Tab" || (e.key === "Enter" && !e.shiftKey)) {
+          var pick = slashItems[slashIndex];
+          if (pick) {
+            e.preventDefault();
+            var exact = input.value.trim().toLowerCase() === "/" + pick.name;
+            if (e.key === "Enter" && exact) { hideSlash(); sendMessage(); }
+            else completeSlash(pick.name);
+            return;
+          }
+        }
+        if (e.key === "Escape") { e.preventDefault(); hideSlash(); return; }
+      }
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+    $("#composerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      sendMessage();
+    });
+
+    window.addEventListener("hashchange", function () {
+      var id = parseHash();
+      openChannel(id || "welcome");
+    });
+    window.addEventListener("resize", function () {
+      closeAllSelects();
+    });
+    window.addEventListener("scroll", function () { if (openSelect) openSelect.close(); }, true);
+  }
+
+  /* ---------- boot ---------- */
+  function boot() {
+    var rootStyle = document.documentElement.style;
+    ["stone", "deepslate", "dirt", "grass", "moss", "planks"].forEach(function (k) {
+      rootStyle.setProperty("--tex-" + k, 'url("' + Pixel.texture(k) + '")');
+    });
+    document.documentElement.style.setProperty("--img-owner", 'url("' + IMG.owner + '")');
+
+    $("#signalBtn").innerHTML = '<img src="' + Pixel.icon("signal") + '" width="24" height="24" alt="" draggable="false">';
+
+    buildPopovers();
+    bindEvents();
+
+    if (window.innerWidth >= 1100) $("#app").classList.add("members-open");
+    var first = parseHash() || "welcome";
+    openChannel(first);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
