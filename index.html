@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="assets/css/app.css">
   <link rel="stylesheet" href="assets/css/ore.css">
   <link rel="stylesheet" href="assets/css/extras.css">
+  <link rel="stylesheet" href="assets/css/pass3.css">
 </head>
 <body>
   <a class="skip-link" href="#input">Skip to the message box</a>
@@ -20,6 +21,7 @@
       <aside class="sidebar" id="sidebar" aria-label="Channels">
         <div class="sidebar-head" id="sidebarHead"></div>
         <div class="channel-list" id="channelList"></div>
+        <div class="user-panel" id="userPanel"></div>
         <div class="sidebar-foot">
           <span class="foot-dot" aria-hidden="true"></span>
           <span>Self-contained &middot; No trackers</span>
@@ -38,6 +40,10 @@
         <h1 class="hdr-title" id="hdrTitle"></h1>
         <span class="hdr-topic" id="hdrTopic"></span>
         <span class="hdr-spacer"></span>
+        <button type="button" class="hdr-search" id="searchBtn" aria-label="Search channels and commands" aria-expanded="false" title="Search">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></g></svg>
+          <span>Search</span>
+        </button>
         <button type="button" class="hdr-chip" id="cameoChip" data-goto="cameo-hunt" aria-label="Cameo hunt"></button>
         <button type="button" class="hdr-icon hdr-signal" id="signalBtn" data-cameo="signalsort" aria-label="Connection status" title="Connected"></button>
         <button type="button" class="hdr-icon" id="membersBtn" aria-label="Toggle member list" title="Members">
@@ -47,10 +53,12 @@
 
       <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Messages"></div>
       <div class="typing" id="typing" hidden></div>
+      <div class="mc-hud" id="mcHud" hidden aria-label="Minecraft quick bar"></div>
 
       <div class="composer-area">
         <div class="popover emoji-pop" id="emojiPop" hidden></div>
         <div class="popover sticker-pop" id="stickerPop" hidden></div>
+        <div class="popover search-pop" id="searchPop" hidden></div>
         <div class="slash-pop" id="slashPop" role="listbox" aria-label="Commands" hidden></div>
         <form class="composer" id="composerForm" autocomplete="off">
           <button type="button" class="comp-btn" id="plusBtn" aria-label="Stickers" aria-expanded="false">

@@ -14,7 +14,10 @@ Everything you normally want to change is in **`assets/js/data.js`**:
 | --- | --- |
 | Name, headline, intro, languages | `owner` |
 | Contact email and Discord link | `owner.email`, `owner.discordText`, `owner.discordUrl` (shown in `#contact`) |
+| Public profiles shown in `#contact` | `owner.socials` |
+| EanHost live link | `owner.eanhostUrl` |
 | Main projects (cards, details modal, links) | `projects` |
+| Extra public repos shown under `#projects` | `moreRepos` |
 | Hidden cameo projects and their clues | `cameos` |
 | Slash commands and bot chat lines | `commands`, `replies` |
 | Channels and server names | `guilds` |
@@ -44,7 +47,7 @@ Cameos also accept `img`, `links` and `media` (a list of `{ "src", "alt" }` cove
 
 ## The hidden cameos
 
-Seven projects hide around the site. Each one has a `data-cameo="<id>"` spot in the markup or is woken by typing its name in chat:
+Eight projects hide around the site. Each one has a `data-cameo="<id>"` spot in the markup or is woken by typing its name in chat:
 
 | Cameo | Spot |
 | --- | --- |
@@ -55,6 +58,7 @@ Seven projects hide around the site. Each one has a `data-cameo="<id>"` spot in 
 | Deskwell tools | `+` sticker tray in the composer |
 | YGC Shorts | play button on the PvP card in `#addons` |
 | Soundloom | pixel note in the emoji picker |
+| Sword Packs | sword in the Blockyard hero banner (Rapier Swords and Tidalglass 16x PvP on CurseForge) |
 
 Players can also open `#cameo-hunt` for clues. To add a cameo: add an entry to `cameos` in `data.js` and put `data-cameo="<id>"` on any button.
 
@@ -77,6 +81,7 @@ index.html
 assets/css/app.css      Discord-style shell and components
 assets/css/ore.css      Minecraft / Ore UI skin
 assets/css/extras.css   real image thumbs, contact cards, bot panels, voice demo
+assets/css/pass3.css    Discord user panel, search, message tools, Minecraft hero, hotbar HUD, socials, EanHost panel
 assets/img/             real logos, covers and screenshots copied from the owner's repos
 assets/js/data.js       all editable content
 assets/js/bots.js       local EanXP, Blurry's Verify Bot and ProxiChat command packs
