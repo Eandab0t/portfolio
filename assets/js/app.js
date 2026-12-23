@@ -66,6 +66,9 @@
     plus: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     close: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     bot: '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6.4 1h3.2l.5 2H12a2.2 2.2 0 0 1 2.2 2.2v7A2.2 2.2 0 0 1 12 14.4H4A2.2 2.2 0 0 1 1.8 12.2v-7A2.2 2.2 0 0 1 4 3h1.9l.5-2ZM4.6 7.6v2.2h2.2V7.6H4.6Zm4.6 0v2.2h2.2V7.6H9.2Z"/></svg>',
+    mic: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></g></svg>',
+    headphones: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.5" width="4" height="7" rx="1.6"/><rect x="17" y="13.5" width="4" height="7" rx="1.6"/></g></svg>',
+    gear: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08A1.7 1.7 0 0 0 10.12 3V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.88Z"/></g></svg>',
   };
 
   /* ---------- storage ---------- */
@@ -181,14 +184,19 @@
         '<div class="ore-msg-body">' + msg.html + "</div></article>";
     }
     var name = isUser ? DATA.owner.name : DATA.bot.name;
-    return '<article class="msg ' + (isUser ? "from-user" : "from-bot") + '" data-msg-id="' + msg.id + '">' +
+    return '<article class="msg ' + (isUser ? "from-user" : "from-bot") + '" data-msg-id="' + msg.id + '" data-msg-author="' + esc(name) + '">' +
       '<img class="avatar avatar-40" src="' + (isUser ? IMG.owner : IMG.bot) + '" alt="" draggable="false">' +
       '<div class="msg-body"><div class="msg-head">' +
       '<span class="msg-author">' + esc(name) + "</span>" +
       (isUser ? "" : '<span class="bot-tag" title="Bot">' + SVG.bot + "BOT</span>") +
       '<span class="msg-time">' + esc(msg.ts) + "</span>" +
       (msg.ephemeral ? '<span class="eph-tag" title="Only visible on this page">Only you can see this</span>' : "") +
-      '</div><div class="msg-content">' + msg.html + "</div></div></article>";
+      '</div><div class="msg-content">' + msg.html + "</div></div>" +
+      '<div class="msg-tools" role="group" aria-label="Message actions">' +
+      '<button type="button" class="msg-tool" data-msg-act="react" title="Add reaction" aria-label="Add reaction"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.4 14c1 1.5 2.2 2.2 3.6 2.2s2.6-.7 3.6-2.2"/></g><circle cx="9.2" cy="9.8" r="1.1" fill="currentColor"/><circle cx="14.8" cy="9.8" r="1.1" fill="currentColor"/></svg></button>' +
+      '<button type="button" class="msg-tool" data-msg-act="reply" title="Reply" aria-label="Reply"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 4 10.5 10 16v-3.4c4.2 0 7.2 1.2 9 4.4-.6-4.8-3.4-8-9-8.6V5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>' +
+      '<button type="button" class="msg-tool" data-msg-act="more" title="Copy text" aria-label="Copy message text"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/></g></svg></button>' +
+      "</div></article>";
   }
 
   /* Channel content (message builders) lives in assets/js/channels.js */
@@ -254,7 +262,13 @@
     var g = curGuild();
     var log = ensureChannel(state.channelId);
     closeAllSelects();
-    wrap.innerHTML = log.map(function (m) { return messageShell(m, g); }).join("");
+    var head = "";
+    if (g.theme !== "ore") {
+      var now = new Date();
+      var label = now.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+      head = '<div class="date-sep" role="separator"><span>' + esc(label) + "</span></div>";
+    }
+    wrap.innerHTML = head + log.map(function (m) { return messageShell(m, g); }).join("");
     hydrateWidgets(wrap);
     if (g.theme === "ore") wrap.scrollTop = 0;
     else scrollToBottom(false);
@@ -355,9 +369,15 @@
     return true;
   }
   var toastTimer = null;
-  function toast(text) {
+  function toast(text, kind) {
     var t = $("#toast");
-    t.textContent = text;
+    if (kind === "ore") {
+      t.className = "toast mc-adv";
+      t.innerHTML = '<span class="mc-adv-top">Advancement Made!</span><span class="mc-adv-name">' + esc(text) + "</span>";
+    } else {
+      t.className = "toast";
+      t.textContent = text;
+    }
     t.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3000);
@@ -372,7 +392,7 @@
     if (first) {
       unlockCameo(id);
       el.classList.add("spot-found");
-      toast("\u2728 Cameo found: " + c.name + " (" + state.cameos.size + "/" + DATA.cameos.length + ")");
+      toast("Cameo found: " + c.name + " (" + state.cameos.size + "/" + DATA.cameos.length + ")", curGuild().theme);
     }
     var chId = state.channelId, theme = curGuild().theme;
     reply(chId, null, { html: cameoCardHtml(c, first, theme), delay: first ? 380 : 240 });
@@ -536,7 +556,7 @@
       var first = !state.cameos.has(found.id);
       if (first) {
         unlockCameo(found.id);
-        toast("\u2728 Cameo found: " + found.name + " (" + state.cameos.size + "/" + DATA.cameos.length + ")");
+        toast("Cameo found: " + found.name + " (" + state.cameos.size + "/" + DATA.cameos.length + ")", themeOfChannel(channelId));
         reply(channelId, null, { html: cameoCardHtml(found, true, themeOfChannel(channelId)), delay: 420 });
         return;
       }
