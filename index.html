@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Eandab0t - Portfolio</title>
+  <meta name="description" content="Portfolio of Eandab0t: Discord bots, Minecraft addons, hosting, web apps and small tools.">
+  <meta name="theme-color" content="#1e1f22">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/ore.css">
+</head>
+<body>
+  <a class="skip-link" href="#input">Skip to the message box</a>
+
+  <div class="app" id="app" data-theme="discord">
+    <div class="left-col" id="leftCol">
+      <nav class="rail" id="rail" aria-label="Servers"></nav>
+      <aside class="sidebar" id="sidebar" aria-label="Channels">
+        <div class="sidebar-head" id="sidebarHead"></div>
+        <div class="channel-list" id="channelList"></div>
+        <div class="sidebar-foot">
+          <span class="foot-dot" aria-hidden="true"></span>
+          <span>Self-contained &middot; No trackers</span>
+        </div>
+      </aside>
+    </div>
+
+    <main class="chat" id="chat">
+      <header class="chat-header">
+        <button type="button" class="hdr-icon hdr-menu" id="menuBtn" aria-label="Open channels">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+        <span class="hdr-hash" id="hdrHash" aria-hidden="true">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 3 7 21M17 3l-2 18M4 8h17M3 16h17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </span>
+        <h1 class="hdr-title" id="hdrTitle"></h1>
+        <span class="hdr-topic" id="hdrTopic"></span>
+        <span class="hdr-spacer"></span>
+        <button type="button" class="hdr-chip" id="cameoChip" data-goto="cameo-hunt" aria-label="Cameo hunt"></button>
+        <button type="button" class="hdr-icon hdr-signal" id="signalBtn" data-cameo="signalsort" aria-label="Connection status" title="Connected"></button>
+        <button type="button" class="hdr-icon" id="membersBtn" aria-label="Toggle member list" title="Members">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14.8c2 .8 3.5 2.7 3.5 5.2"/></g></svg>
+        </button>
+      </header>
+
+      <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Messages"></div>
+      <div class="typing" id="typing" hidden></div>
+
+      <div class="composer-area">
+        <div class="popover emoji-pop" id="emojiPop" hidden></div>
+        <div class="popover sticker-pop" id="stickerPop" hidden></div>
+        <div class="slash-pop" id="slashPop" role="listbox" aria-label="Commands" hidden></div>
+        <form class="composer" id="composerForm" autocomplete="off">
+          <button type="button" class="comp-btn" id="plusBtn" aria-label="Stickers" aria-expanded="false">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+          <div class="comp-field">
+            <textarea id="input" rows="1" placeholder="Message #welcome" aria-label="Message" maxlength="500"></textarea>
+          </div>
+          <button type="button" class="comp-btn" id="emojiBtn" aria-label="Emoji" aria-expanded="false">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4"/></g><circle cx="9" cy="9.6" r="1.2" fill="currentColor"/><circle cx="15" cy="9.6" r="1.2" fill="currentColor"/></svg>
+          </button>
+          <button type="submit" class="comp-btn comp-send" id="sendBtn" aria-label="Send message">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l16-8L4 4l2.6 8L4 20z" fill="currentColor"/></svg>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <aside class="members" id="members" aria-label="Members"></aside>
+    <div class="scrim" id="scrim"></div>
+  </div>
+
+  <div class="modal-layer" id="modalLayer" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">
+      <h1>Eandab0t</h1>
+      <p>This portfolio runs like a small Discord server, so it needs JavaScript. Everything runs in your browser - no accounts, no trackers.</p>
+      <p>Discord bots &middot; Minecraft addons &middot; Hosting &middot; Web apps &middot; Small tools</p>
+    </div>
+  </noscript>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/pixelfont.js"></script>
+  <script src="assets/js/textures.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
