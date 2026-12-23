@@ -63,7 +63,8 @@ assets/css/app.css      Discord-style shell and components
 assets/css/ore.css      Minecraft / Ore UI skin
 assets/js/data.js       all editable content
 assets/js/channels.js   first messages of every channel (cards, panels, embeds)
-assets/js/app.js        rendering, bot replies, commands, cameos
+assets/js/app.js        helpers, messages, cameos, commands
+assets/js/app-ui.js     select menus, modal, shell, routing, events
 assets/js/textures.js   pixel icons, avatars, thumbnails, tile textures
 assets/js/pixelfont.js  small 5x7 pixel font for headings
 ```
