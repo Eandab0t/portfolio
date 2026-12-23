@@ -28,10 +28,24 @@ window.PORTFOLIO = {
       "Small tools",
     ],
     languages: "JavaScript / TypeScript \u00B7 Python \u00B7 C++",
-    now: "Building new things. The latest work shows up in #projects.",
+    now: "EanHost is live at eanhost.dpdns.org. New work shows up in #projects.",
     email: "eandab0t@outlook.com",
     discordText: "dc.gg/eandab0t",
     discordUrl: "https://discord.gg/eandab0t",
+    eanhostUrl: "https://eanhost.dpdns.org",
+    /* Public profiles, all listed on the owner's own CurseForge and GitHub pages. */
+    socials: [
+      { label: "GitHub", handle: "Eandab0t", url: "https://github.com/Eandab0t" },
+      { label: "CurseForge", handle: "Eandab0t", url: "https://www.curseforge.com/members/eandab0t/projects" },
+      { label: "myEmotes", handle: "eandab0t", url: "https://myemotes.io/users/eandab0t" },
+      { label: "emoji.gg", handle: "Ean da b0t", url: "https://emoji.gg/user/eandab0t" },
+      { label: "YouTube", handle: "@Ean_da_b0t", url: "https://youtube.com/@Ean_da_b0t" },
+      { label: "Reddit", handle: "u/Ean_da_b0t", url: "https://reddit.com/user/Ean_da_b0t" },
+      { label: "X", handle: "@eandorpt", url: "https://x.com/eandorpt" },
+      { label: "Pinterest", handle: "eandab0t", url: "https://pinterest.com/eandab0t" },
+      { label: "Tenor", handle: "Ean_da_b0t", url: "https://tenor.com/users/ean_da_b0t" },
+      { label: "SoundCloud", handle: "eandab0t", url: "https://soundcloud.com/eandab0t" },
+    ],
     avatar: { seed: "eandab0t", palette: ["#2a1f4d", "#6c4fe0", "#b9a6ff", "#171029"] },
   },
 
@@ -92,6 +106,16 @@ window.PORTFOLIO = {
     { id: "apps", label: "Apps & web", emoji: "\u{1F5A5}\uFE0F" },
   ],
 
+  /* More public repos shown as small link rows under #projects. */
+  moreRepos: [
+    { name: "DiscordEmbeder", note: "Visual builder for Discord Components V2 messages", url: "https://github.com/Eandab0t/DiscordEmbeder" },
+    { name: "Tessellate", note: "Offline pattern studio for seamless tiles", url: "https://github.com/Eandab0t/Tessellate" },
+    { name: "ScriptPlayground-Lab", note: "Local Discord bot UI sandbox", url: "https://github.com/Eandab0t/ScriptPlayground-Lab" },
+    { name: "gh-guard", note: "Protects GitHub repos from force-pushes and secret pushes", url: "https://github.com/Eandab0t/gh-guard" },
+    { name: "template-mover", note: "Copies a Discord server structure to another guild", url: "https://github.com/Eandab0t/template-mover" },
+    { name: "github-project-launch-kit", note: "Pre-launch checks for GitHub repos", url: "https://github.com/Eandab0t/github-project-launch-kit" },
+  ],
+
   /* Main projects shown in #projects.
      img: real logo/art copied into assets/img (optional; pixel thumb is the fallback).
      facts: optional [[name, value]] pairs shown in the details modal.
@@ -123,21 +147,25 @@ window.PORTFOLIO = {
       name: "EanHost",
       category: "hosting",
       categoryLabel: "Hosting",
-      tagline: "Hosting panels built on Pelican, plus EanHost-Android.",
+      tagline: "A live hosting service built on Pelican, plus EanHost-Android.",
       description:
-        "Hosting panels, billing and a browser gateway built around Pelican. The public EanHost-Android repo turns old Android tablets into a supervised compute cluster over adb, with a standard-library web panel, one-command bot deployment and a durable job queue.",
-      tags: ["Pelican", "Hosting", "Android", "MIT"],
+        "EanHost is a real hosting service at eanhost.dpdns.org, with active users signing in to the panel every day. The panels, billing and browser gateway are built around Pelican. The public EanHost-Android repo turns old Android tablets into a supervised compute cluster over adb, with a standard-library web panel, one-command bot deployment and a durable job queue.",
+      tags: ["Pelican", "Hosting", "Android", "MIT", "Live"],
       accent: "#3b82f6",
       img: "assets/img/eanhost.webp",
       thumb: { icon: "server", bg: ["#4a86ff", "#1c3f8f"] },
       facts: [
+        ["Status", "Live service with active users"],
+        ["Sign in at", "eanhost.dpdns.org"],
         ["Built on", "Pelican"],
         ["Public repo", "EanHost-Android \u00B7 MIT"],
         ["Latest release", "v1.0.0-beta.1"],
-        ["Private part", "Pelican panel, billing, browser gateway"],
       ],
-      note: "EanHost-Android is open source. The Pelican panel, billing and browser gateway are private for now.",
-      links: [{ label: "EanHost-Android on GitHub", url: "https://github.com/Eandab0t/EanHost-Android" }],
+      note: "EanHost is live at eanhost.dpdns.org. EanHost-Android is open source; the panel, billing and browser gateway source stays private for now.",
+      links: [
+        { label: "Open EanHost", url: "https://eanhost.dpdns.org" },
+        { label: "EanHost-Android on GitHub", url: "https://github.com/Eandab0t/EanHost-Android" },
+      ],
       actions: [{ label: "Visit the Minecraft corner", channel: "servers", style: "secondary" }],
     },
     {
@@ -294,6 +322,22 @@ window.PORTFOLIO = {
       links: [{ label: "Soundloom on GitHub", url: "https://github.com/Eandab0t/Soundloom" }],
       clue: "There is one more note in the emoji picker.",
       keywords: ["soundloom"],
+    },
+    {
+      id: "swordpacks",
+      name: "Sword Packs",
+      emoji: "\u2694\uFE0F",
+      tagline: "Two sword texture packs on CurseForge.",
+      description:
+        "Rapier Swords replaces every Minecraft sword with a pirate-style rapier, in its own variant per tier. Tidalglass 16x PvP changes only the sword textures: wood, stone, copper, iron, gold, diamond and netherite. Both are live on CurseForge, made by Ean da b0t.",
+      tags: ["Cameo", "Minecraft", "Texture pack", "CurseForge"],
+      thumb: { icon: "sword", bg: ["#f59e0b", "#7a2e0a"] },
+      links: [
+        { label: "Rapier Swords on CurseForge", url: "https://www.curseforge.com/minecraft-bedrock/texture-packs/rapier-swords" },
+        { label: "Tidalglass 16x PvP on CurseForge", url: "https://www.curseforge.com/minecraft-bedrock/texture-packs/tidalglass-16x-pvp" },
+      ],
+      clue: "The sword in the Blockyard banner is sharper than it looks.",
+      keywords: ["swordpacks", "sword packs", "rapier swords", "tidalglass"],
     },
   ],
 
