@@ -239,6 +239,7 @@
     $("#input").placeholder = "Message #" + c.name;
     document.title = "#" + c.name + " \u00B7 " + g.name + " \u00B7 " + DATA.owner.name;
     renderCameoChip();
+    renderMcHud();
   }
 
   function renderMembers() {
@@ -247,19 +248,89 @@
       '<div class="mem-group"><span>Owner</span><span class="mem-count">1</span></div>' +
       '<button type="button" class="member" data-cameo="fusionstudio" aria-label="' + esc(DATA.owner.name) + ' \u2014 ' + (fusionFound ? "online" : "idle") + '">' +
       '<span class="mem-avatar"><img class="avatar avatar-32" src="' + IMG.owner + '" alt=""><span class="status-dot ' + (fusionFound ? "online" : "idle") + '"></span></span>' +
-      '<span class="mem-info"><span class="mem-name">' + esc(DATA.owner.name) + '</span><span class="mem-sub">' + esc(DATA.owner.status) + "</span></span>" +
+      '<span class="mem-info"><span class="mem-name owner">' + esc(DATA.owner.name) + '</span><span class="mem-sub">' + esc(DATA.owner.status) + "</span></span>" +
       "</button>" +
       '<div class="mem-group"><span>Bots</span><span class="mem-count">1</span></div>' +
       '<div class="member member-static">' +
       '<span class="mem-avatar"><img class="avatar avatar-32" src="' + IMG.bot + '" alt=""><span class="status-dot online"></span></span>' +
-      '<span class="mem-info"><span class="mem-name">' + esc(DATA.bot.name) + "</span>" + '<span class="mem-bot">' + SVG.bot + "BOT</span></span>" +
+      '<span class="mem-info"><span class="mem-name bot">' + esc(DATA.bot.name) + "</span>" + '<span class="mem-bot">' + SVG.bot + "BOT</span></span>" +
       "</div>" +
       '<div class="mem-foot">Everything here runs in your browser. No trackers, no outside calls.</div>';
+  }
+
+  /* ---------- sidebar user panel (Discord-style) ---------- */
+  var voiceMuted = false, voiceDeaf = false;
+  function renderUserPanel() {
+    var el = $("#userPanel");
+    if (!el) return;
+    el.hidden = curGuild().theme === "ore";
+    el.innerHTML =
+      '<div class="user-me"><span class="up-avatar"><img class="avatar avatar-32" src="' + IMG.owner + '" alt=""><span class="status-dot online"></span></span>' +
+      '<span class="up-info"><span class="up-name">' + esc(DATA.owner.name) + '</span><span class="up-sub">Online</span></span></div>' +
+      '<div class="up-btns">' +
+      '<button type="button" class="user-btn' + (voiceMuted ? " off" : "") + '" data-user-btn="mic" aria-pressed="' + voiceMuted + '" title="' + (voiceMuted ? "Unmute microphone" : "Mute microphone") + '" aria-label="Mute microphone">' + SVG.mic + "</button>" +
+      '<button type="button" class="user-btn' + (voiceDeaf ? " off" : "") + '" data-user-btn="deaf" aria-pressed="' + voiceDeaf + '" title="' + (voiceDeaf ? "Undeafen" : "Deafen") + '" aria-label="Deafen">' + SVG.headphones + "</button>" +
+      '<button type="button" class="user-btn" data-user-btn="settings" title="User settings" aria-label="User settings">' + SVG.gear + "</button>" +
+      "</div>";
+  }
+
+  function openSettingsModal() {
+    var layer = $("#modalLayer");
+    if (!layer.hidden) return;
+    layer.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">' +
+      '<div class="modal-head"><h2 class="modal-title" id="modalTitle">User settings</h2><button type="button" class="modal-x" data-close-modal aria-label="Close">' + SVG.close + "</button></div>" +
+      '<div class="modal-body">' +
+      '<div class="dembed-fields modal-facts">' +
+      '<div class="dfield"><div class="dfield-name">Theme</div><div class="dfield-val">Discord-style HQ \u00B7 Minecraft corner</div></div>' +
+      '<div class="dfield"><div class="dfield-name">Ore mode in HQ</div><div class="dfield-val">' + (state.oreHQ ? "On" : "Off") + "</div></div>" +
+      '<div class="dfield"><div class="dfield-name">Data</div><div class="dfield-val">Kept in this browser only</div></div>' +
+      "</div>" +
+      '<p class="modal-note">Ore mode puts pixel textures on the HQ walls, like <code>/ore</code>. Reset clears cameos, XP, linked bot accounts and saved settings on this browser.</p>' +
+      "</div>" +
+      '<div class="modal-foot">' +
+      '<button type="button" class="dbtn dbtn-danger" data-ui="reset-data">Reset local data</button>' +
+      '<button type="button" class="dbtn dbtn-primary" data-ui="toggle-ore">' + (state.oreHQ ? "Turn ore mode off" : "Turn ore mode on") + "</button>" +
+      '<button type="button" class="dbtn dbtn-secondary" data-close-modal>Close</button>' +
+      "</div></div>";
+    layer.hidden = false;
+    lastFocus = document.activeElement;
+    layer.classList.add("open");
+    setTimeout(function () { var b = $(".modal-x", layer); if (b) b.focus(); }, 30);
+  }
+
+  /* ---------- Minecraft hotbar HUD (ore guild only) ---------- */
+  var HOTBAR = [
+    { ch: "addons", icon: "pickaxe", label: "Addons" },
+    { ch: "java-pvp", icon: "sword", label: "Blurry's Java PvP" },
+    { ch: "patreon", icon: "heart", label: "Patreon portal" },
+    { ch: "servers", icon: "grass", label: "Servers" },
+    { cmd: "addon", icon: "chat", label: "/addon" },
+    { cmd: "profile", icon: "star", label: "/profile" },
+    { cmd: "credits", icon: "diamond", label: "/credits" },
+    { cmd: "bp-update", icon: "server", label: "/bp-update" },
+    { ch: "welcome", icon: "logo", label: "Back to HQ" },
+  ];
+  function renderMcHud() {
+    var el = $("#mcHud");
+    if (!el) return;
+    if (curGuild().theme !== "ore") { el.hidden = true; el.innerHTML = ""; return; }
+    var hearts = "";
+    for (var i = 0; i < 10; i++) hearts += ico("heart", 15);
+    el.hidden = false;
+    el.innerHTML = '<div class="mc-stats" aria-hidden="true"><div class="mc-hearts">' + hearts + '</div><span class="mc-level">7</span></div>' +
+      '<div class="mc-xp" aria-hidden="true"><i></i></div>' +
+      '<div class="mc-hotbar" role="group" aria-label="Quick travel">' +
+      HOTBAR.map(function (s) {
+        var active = !!s.ch && s.ch === state.channelId;
+        var attrs = s.ch ? 'data-goto="' + s.ch + '"' : 'data-quickcmd="' + s.cmd + '"';
+        return '<button type="button" class="mc-slot' + (active ? " sel" : "") + '" ' + attrs + (active ? ' aria-current="page"' : "") + ' title="' + esc(s.label) + '" aria-label="' + esc(s.label) + '">' + ico(s.icon, 28) + "</button>";
+      }).join("") + "</div>";
   }
 
   function renderAll() {
     renderRail();
     renderSidebar();
+    renderUserPanel();
     renderHeader();
     renderMembers();
   }
@@ -308,11 +379,11 @@
     input.style.height = Math.min(input.scrollHeight, 140) + "px";
   }
   function hidePopovers() {
-    ["emojiPop", "stickerPop"].forEach(function (id) {
+    ["emojiPop", "stickerPop", "searchPop"].forEach(function (id) {
       var p = document.getElementById(id);
       if (p) p.hidden = true;
     });
-    ["emojiBtn", "plusBtn"].forEach(function (id) {
+    ["emojiBtn", "plusBtn", "searchBtn"].forEach(function (id) {
       var b = document.getElementById(id);
       if (b) b.setAttribute("aria-expanded", "false");
     });
@@ -376,6 +447,75 @@
     });
   }
 
+  /* ---------- quick switcher (header search) ---------- */
+  var searchList = [];
+  var searchIndex = -1;
+  function searchResults(q) {
+    q = String(q || "").trim().toLowerCase();
+    var out = [];
+    DATA.guilds.forEach(function (g) {
+      g.channels.forEach(function (c) {
+        var hay = (c.name + " " + (c.topic || "") + " " + g.name).toLowerCase();
+        if (!q || hay.indexOf(q) !== -1) out.push({ type: "channel", title: "#" + c.name, desc: g.name + (c.topic ? " \u00B7 " + c.topic : ""), go: c.id });
+      });
+    });
+    DATA.commands.forEach(function (c) {
+      var hay = (c.name + " " + c.description).toLowerCase();
+      if (q && hay.indexOf(q) !== -1) out.push({ type: "command", title: "/" + c.name + (c.args ? " " + c.args : ""), desc: c.description, cmd: c.name });
+    });
+    return out.slice(0, 12);
+  }
+  function renderSearch(q) {
+    searchList = searchResults(q);
+    searchIndex = searchList.length ? 0 : -1;
+    var host = $("#searchResults");
+    if (!host) return;
+    host.innerHTML = searchList.length ? searchList.map(function (r, i) {
+      var attrs = r.go ? 'data-search-goto="' + esc(r.go) + '"' : 'data-search-cmd="' + esc(r.cmd) + '"';
+      return '<button type="button" class="search-item' + (i === 0 ? " sel" : "") + '" ' + attrs + ' role="option"><span class="search-kind">' + (r.type === "channel" ? "#" : "/") + '</span><span class="search-text"><span class="search-title">' + esc(r.title) + '</span><span class="search-desc">' + esc(r.desc) + "</span></span></button>";
+    }).join("") : '<div class="search-empty">No channel or command matches.</div>';
+  }
+  function hideSearch() {
+    var pop = $("#searchPop");
+    if (pop) pop.hidden = true;
+    var b = $("#searchBtn");
+    if (b) b.setAttribute("aria-expanded", "false");
+    searchList = [];
+    searchIndex = -1;
+  }
+  function moveSearch(dir) {
+    if (!searchList.length) return;
+    searchIndex = (searchIndex + dir + searchList.length) % searchList.length;
+    $$(".search-item", $("#searchPop")).forEach(function (el, i) { el.classList.toggle("sel", i === searchIndex); });
+  }
+  function pickSearch(i) {
+    var r = searchList[i];
+    if (!r) return;
+    hideSearch();
+    if (r.go) go(r.go);
+    else if (r.cmd) runQuick(r.cmd);
+  }
+  function openSearch() {
+    var pop = $("#searchPop");
+    closeAllSelects();
+    pop.hidden = false;
+    var btn = $("#searchBtn");
+    if (btn) btn.setAttribute("aria-expanded", "true");
+    pop.innerHTML = '<div class="search-head"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></g></svg>' +
+      '<input id="searchInput" type="search" placeholder="Search channels and commands" autocomplete="off" spellcheck="false" aria-label="Search channels and commands" role="combobox" aria-expanded="true" aria-controls="searchResults">' +
+      '<button type="button" class="search-close" data-search-close aria-label="Close search">&times;</button></div>' +
+      '<div class="search-results" id="searchResults" role="listbox"></div>';
+    renderSearch("");
+    var si = $("#searchInput");
+    si.addEventListener("input", function () { renderSearch(si.value); });
+    si.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") { e.preventDefault(); moveSearch(1); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); moveSearch(-1); }
+      else if (e.key === "Enter") { e.preventDefault(); pickSearch(searchIndex); }
+    });
+    setTimeout(function () { si.focus(); }, 20);
+  }
+
   /* ---------- static popovers ---------- */
   function buildPopovers() {
     var emojis = ["\u{1F600}", "\u{1F602}", "\u{1F60E}", "\u{1F914}", "\u{1F440}", "\u{1F525}", "\u2728", "\u{1F48E}", "\u26CF\uFE0F", "\u{1F9F1}", "\u{1F33F}", "\u26A1", "\u{1F3B2}", "\u{1F680}", "\u{1F916}", "\u{1F6E0}\uFE0F", "\u2764\uFE0F", "\u{1F389}"];
@@ -413,6 +553,77 @@
       if (t.closest("#scrim")) { $("#app").classList.remove("sidebar-open", "members-open"); return; }
       if (t.closest("#emojiBtn")) { togglePop("emojiPop", "emojiBtn"); return; }
       if (t.closest("#plusBtn")) { togglePop("stickerPop", "plusBtn"); return; }
+      if (t.closest("#searchBtn")) {
+        var spop = $("#searchPop");
+        if (spop && spop.hidden) openSearch(); else hideSearch();
+        return;
+      }
+      if (t.closest("[data-search-close]")) { hideSearch(); return; }
+      var sres = t.closest("[data-search-goto], [data-search-cmd]");
+      if (sres) {
+        hideSearch();
+        if (sres.dataset.searchGoto) go(sres.dataset.searchGoto);
+        else if (sres.dataset.searchCmd) runQuick(sres.dataset.searchCmd);
+        return;
+      }
+
+      var ubtn = t.closest("[data-user-btn]");
+      if (ubtn) {
+        var ukind = ubtn.dataset.userBtn;
+        if (ukind === "mic") { voiceMuted = !voiceMuted; renderUserPanel(); toast(voiceMuted ? "Microphone muted (local only)" : "Microphone on (local only)"); }
+        else if (ukind === "deaf") { voiceDeaf = !voiceDeaf; renderUserPanel(); toast(voiceDeaf ? "Deafened (local only)" : "Undeafened (local only)"); }
+        else if (ukind === "settings") { openSettingsModal(); }
+        return;
+      }
+      var uiact = t.closest("[data-ui]");
+      if (uiact) {
+        if (uiact.dataset.ui === "toggle-ore") {
+          state.oreHQ = !state.oreHQ;
+          store.set("ore", state.oreHQ);
+          closeModal();
+          renderHeader();
+          toast(state.oreHQ ? "Ore mode on. Pixel textures are now in the walls of HQ." : "Ore mode off. Back to clean Discord grey.");
+        } else if (uiact.dataset.ui === "reset-data") {
+          try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("eandab0t.") === 0) localStorage.removeItem(k); }); } catch (e) { /* ignore */ }
+          location.reload();
+        }
+        return;
+      }
+
+      var mtool = t.closest("[data-msg-act]");
+      if (mtool) {
+        var msgEl = mtool.closest("[data-msg-id]");
+        var mact = mtool.dataset.msgAct;
+        if (msgEl && mact === "reply") {
+          var inpEl = $("#input");
+          inpEl.value = "@" + (msgEl.dataset.msgAuthor || DATA.bot.name) + " " + inpEl.value;
+          inpEl.focus();
+          autosize();
+        } else if (msgEl && mact === "react") {
+          var mcontent = $(".msg-content", msgEl);
+          if (mcontent) {
+            var pill = $(".msg-react", mcontent);
+            if (!pill) {
+              pill = document.createElement("button");
+              pill.type = "button";
+              pill.className = "msg-react me";
+              pill.setAttribute("aria-pressed", "true");
+              pill.textContent = "\u{1F525} 1";
+              mcontent.appendChild(pill);
+            } else {
+              var on = pill.classList.toggle("me");
+              pill.textContent = "\u{1F525} " + (on ? 1 : 0);
+              pill.setAttribute("aria-pressed", on ? "true" : "false");
+            }
+          }
+        } else if (msgEl && mact === "more") {
+          var mtext = (msgEl.querySelector(".msg-content") || msgEl).textContent.trim().slice(0, 300);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(mtext).then(function () { toast("Message text copied"); }, function () { toast("Copy is blocked in this browser"); });
+          } else toast("Copy is not available here");
+        }
+        return;
+      }
 
       var cameoEl = t.closest("[data-cameo]");
       if (cameoEl) { handleSpotClick(cameoEl); return; }
@@ -454,6 +665,7 @@
       if (e.key === "Escape") {
         if (!$("#modalLayer").hidden) { closeModal(); return; }
         if (openSelect) { closeAllSelects(); return; }
+        hideSearch();
         hidePopovers();
         hideSlash();
         var app = $("#app");
