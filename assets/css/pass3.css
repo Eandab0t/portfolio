@@ -1,0 +1,291 @@
+/* ============================================================
+   Pass 3 visual layer: Discord chrome, Minecraft scene,
+   hotbar HUD, socials and the EanHost live panel.
+   Loaded after app.css, ore.css and extras.css.
+   ============================================================ */
+
+/* ---------- from app.css ---------- */
+/* ============================================================
+   Pass 3: closer to the real Discord desktop client
+   ============================================================ */
+
+/* ---------- sidebar user panel ---------- */
+.user-panel {
+  flex: none; display: flex; align-items: center; gap: 6px;
+  padding: 8px; background: #232428; min-width: 0;
+}
+.user-panel[hidden] { display: none !important; }
+.user-me { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; padding: 2px 4px; border-radius: 6px; }
+.up-avatar { position: relative; width: 32px; height: 32px; flex: none; }
+.up-avatar .status-dot { right: -3px; bottom: -3px; border-color: #232428; }
+.up-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.up-name { font-size: 14px; font-weight: 600; color: var(--text-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.up-sub { font-size: 12px; color: var(--text-muted); }
+.up-btns { display: flex; align-items: center; gap: 2px; flex: none; }
+.user-btn {
+  width: 32px; height: 32px; flex: none; border: 0; border-radius: 6px; padding: 0;
+  background: transparent; color: #b5bac1; display: grid; place-items: center; cursor: pointer;
+}
+.user-btn:hover { background: #35373c; color: var(--text-bright); }
+.user-btn.off { color: #f23f43; }
+.user-btn .ico { width: 20px; height: 20px; }
+.sidebar-foot { border-top: 1px solid #1e1f22; }
+
+/* ---------- header search (quick switcher) ---------- */
+.hdr-search {
+  display: inline-flex; align-items: center; gap: 6px; height: 28px;
+  flex: 0 1 220px; min-width: 0; padding: 0 8px; border: 0; border-radius: 6px;
+  background: #1e1f22; color: #80848e; font-size: 14px; font-weight: 500;
+  cursor: pointer; text-align: left;
+}
+.hdr-search:hover, .hdr-search[aria-expanded="true"] { color: #b5bac1; background: #232428; }
+.hdr-search .ico { width: 16px; height: 16px; flex: none; }
+.hdr-search span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1000px) {
+  .hdr-search { flex: 0 0 34px; width: 34px; padding: 0; justify-content: center; }
+  .hdr-search span { display: none; }
+}
+
+.search-pop {
+  position: fixed; top: 56px; left: 50%; right: auto; bottom: auto; transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px)); max-width: none; padding: 6px; z-index: 85;
+  background: #2b2d31; border: 1px solid #1e1f22; border-radius: 8px; box-shadow: 0 12px 32px rgba(0, 0, 0, .55);
+}
+.search-head { display: flex; align-items: center; gap: 8px; padding: 4px 6px 8px; border-bottom: 1px solid #3f4147; color: #949ba4; }
+.search-head .ico { width: 18px; height: 18px; flex: none; }
+#searchInput { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text-bright); font: inherit; font-size: 15px; padding: 6px 2px; }
+#searchInput::placeholder { color: #80848e; }
+.search-close { width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: #b5bac1; font-size: 20px; line-height: 1; cursor: pointer; }
+.search-close:hover { background: #404249; color: #fff; }
+.search-results { max-height: 300px; overflow-y: auto; padding: 6px 0 2px; display: flex; flex-direction: column; gap: 2px; }
+.search-item { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; border: 0; border-radius: 5px; background: transparent; color: var(--text); padding: 8px; cursor: pointer; }
+.search-item:hover, .search-item.sel { background: #404249; }
+.search-kind { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 6px; background: #1e1f22; color: #b5bac1; font-weight: 700; font-size: 14px; }
+.search-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.search-title { font-size: 14px; font-weight: 600; color: var(--text-bright); }
+.search-desc { font-size: 12.5px; color: var(--text-muted); }
+.search-empty { padding: 14px 10px; font-size: 13.5px; color: var(--text-muted); }
+
+/* ---------- date separator ---------- */
+.date-sep { display: flex; align-items: center; gap: 8px; padding: 4px 16px 8px; color: var(--text-muted); font-size: 12.5px; font-weight: 600; }
+.date-sep::before, .date-sep::after { content: ""; flex: 1; height: 1px; background: #3f4147; }
+
+/* ---------- message hover toolbar + inline reaction ---------- */
+.msg { position: relative; }
+.msg-tools {
+  position: absolute; top: -12px; right: 20px; z-index: 2; display: none;
+  background: #313338; border: 1px solid #26282c; border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .35); overflow: hidden;
+}
+.msg:hover .msg-tools, .msg:focus-within .msg-tools { display: flex; }
+.msg-tool { width: 32px; height: 30px; border: 0; padding: 0; background: transparent; color: #b5bac1; display: grid; place-items: center; cursor: pointer; }
+.msg-tool:hover { background: #404249; color: var(--text-bright); }
+.msg-tool .ico { width: 18px; height: 18px; }
+@media (hover: none) { .msg-tools { display: none !important; } }
+.msg-react {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; padding: 1px 7px;
+  background: rgba(88, 101, 242, .15); border: 1px solid rgba(88, 101, 242, .55); border-radius: 8px;
+  color: #c9cdfb; font-size: 13px; font-weight: 600; cursor: pointer; line-height: 1.5;
+}
+.msg-react.me { background: rgba(88, 101, 242, .28); border-color: var(--blurple); }
+
+/* ---------- role colours in the member list ---------- */
+.mem-name.owner { color: #ffc46b; }
+.mem-name.bot { color: #c9cdfb; }
+
+/* ---------- from ore.css ---------- */
+/* ============================================================
+   Pass 3: heavier Minecraft look - pixel sky, hotbar HUD,
+   advancement toast, live chip.
+   ============================================================ */
+
+/* ---------- pixel landscape hero ---------- */
+.ore-hero-banner {
+  position: relative; overflow: hidden;
+  min-height: 156px; padding: 36px 10px 20px;
+  align-items: flex-end;
+  background-color: #62b0f5;
+  background-image:
+    radial-gradient(circle at 84% 20%, #fff6c2 0 9px, rgba(255, 244, 176, .55) 10px 15px, rgba(255, 244, 176, 0) 16px),
+    linear-gradient(90deg, rgba(59, 122, 60, .92) 0 9%, transparent 9% 13%, rgba(47, 106, 53, .92) 13% 30%, transparent 30% 34%, rgba(59, 122, 60, .92) 34% 52%, transparent 52% 56%, rgba(47, 106, 53, .92) 56% 76%, transparent 76% 80%, rgba(59, 122, 60, .92) 80% 96%, transparent 96%),
+    linear-gradient(#3f8fe6 0%, #62b0f5 40%, #9ad2fb 68%, #d6efff 100%);
+  background-size: auto, 100% 24px, 100% 100%;
+  background-position: 0 0, 0 100%, 0 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.mc-cloud {
+  position: absolute; width: 18px; height: 12px; background: #fff; opacity: .92; pointer-events: none;
+  box-shadow: 18px 0 #fff, 36px 0 #fff, 9px -9px #fff, 27px -9px #fff, 18px 9px rgba(255, 255, 255, .78), 36px 9px rgba(255, 255, 255, .78);
+}
+.mc-cloud-1 { top: 22px; left: 9%; animation: cloud-drift 16s steps(16) infinite alternate; }
+.mc-cloud-2 { top: 44px; left: 56%; transform: scale(.8); opacity: .82; animation: cloud-drift 22s steps(20) infinite alternate-reverse; }
+.mc-block {
+  position: absolute; width: 30px; height: 30px; pointer-events: none;
+  image-rendering: pixelated; background-size: auto, auto, 32px 32px;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .25), inset -3px -3px 0 rgba(0, 0, 0, .38), 0 4px 0 rgba(0, 0, 0, .35);
+}
+.mc-block-grass {
+  left: 6%; bottom: 30px;
+  background-color: #7b5a37;
+  background-image: linear-gradient(rgba(90, 168, 72, .94) 0 9px, rgba(79, 154, 63, .94) 9px 13px, transparent 13px), linear-gradient(rgba(0, 0, 0, .12), rgba(0, 0, 0, .12)), var(--tex-dirt);
+  animation: block-bob 3.2s steps(2, end) infinite alternate;
+}
+.mc-block-ore {
+  right: 6%; bottom: 46px;
+  background-color: #6f7276;
+  background-image: radial-gradient(circle at 50% 52%, #c8fbff 0 3px, #7ff0ff 4px, #2bb8d4 5px 7px, transparent 8px), linear-gradient(rgba(0, 0, 0, .14), rgba(0, 0, 0, .14)), var(--tex-stone);
+  animation: block-bob 4s steps(2, end) infinite alternate-reverse;
+}
+.ore-hero-banner .pix-btn { position: relative; z-index: 1; }
+
+@keyframes cloud-drift { from { margin-left: -14px; } to { margin-left: 14px; } }
+@keyframes block-bob { from { margin-bottom: 0; } to { margin-bottom: 6px; } }
+
+/* ---------- live chip (EanHost) ---------- */
+.ore-live {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
+  letter-spacing: .06em; color: #8ff0a6; background: rgba(0, 0, 0, .4);
+  border: 1px solid rgba(143, 240, 166, .5); padding: 3px 7px; line-height: 1.3; white-space: nowrap;
+}
+.ore-live i { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; display: block; animation: led 1.8s steps(2, end) infinite; }
+
+/* ---------- hotbar HUD (ore guild only) ---------- */
+.mc-hud {
+  flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 10px; background-color: #17181b;
+  background-image: linear-gradient(rgba(23, 24, 27, .82), rgba(23, 24, 27, .82)), var(--tex-deepslate);
+  background-size: auto, 64px 64px;
+  border-top: 2px solid #000; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .05);
+}
+.mc-hud[hidden] { display: none !important; }
+.mc-stats { display: flex; align-items: center; gap: 10px; }
+.mc-hearts { display: flex; gap: 1px; }
+.mc-hearts img { width: 13px; height: 13px; display: block; }
+.mc-level {
+  color: #7cfc00; font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+  letter-spacing: .02em; text-shadow: 1px 1px 0 #000, 2px 2px 0 #000;
+}
+.mc-xp { width: min(100%, 440px); height: 4px; background: #1c1c1c; border: 1px solid #000; box-shadow: inset 1px 1px 0 rgba(0, 0, 0, .6); }
+.mc-xp i { display: block; height: 100%; width: 62%; background: repeating-linear-gradient(90deg, #80ff20 0 10px, #4ec914 10px 12px); }
+.mc-hotbar {
+  display: flex; gap: 2px; max-width: 100%; padding: 3px; overflow-x: auto;
+  background-color: #6f6f6f; background-size: auto, 48px 48px;
+  background-image: linear-gradient(rgba(0, 0, 0, .28), rgba(0, 0, 0, .28)), var(--tex-stone);
+  border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .28), inset -2px -2px 0 rgba(0, 0, 0, .5), 0 3px 0 rgba(0, 0, 0, .45);
+  scrollbar-width: none;
+}
+.mc-hotbar::-webkit-scrollbar { display: none; }
+.mc-slot {
+  width: 42px; height: 42px; flex: none; padding: 0; display: grid; place-items: center; cursor: pointer;
+  border: 2px solid #373737; border-radius: 0;
+  background-color: #8b8b8b; background-size: auto, 48px 48px;
+  background-image: linear-gradient(rgba(0, 0, 0, .3), rgba(0, 0, 0, .3)), var(--tex-stone);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .35), inset -2px -2px 0 rgba(255, 255, 255, .28);
+}
+.mc-slot img { width: 26px; height: 26px; image-rendering: pixelated; display: block; filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .5)); }
+.mc-slot:hover { filter: brightness(1.22); }
+.mc-slot.sel { border-color: #fff; box-shadow: 0 0 0 2px #fff, inset 2px 2px 0 rgba(0, 0, 0, .35), inset -2px -2px 0 rgba(255, 255, 255, .28); }
+.mc-slot:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+/* ---------- Minecraft advancement toast ---------- */
+.toast.mc-adv {
+  left: auto; right: 12px; top: 58px; bottom: auto; transform: translateY(-14px);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  max-width: min(320px, calc(100vw - 24px)); padding: 10px 14px; border-radius: 0;
+  background: #212121; color: #fff; border: 2px solid #000; text-align: left;
+  box-shadow: inset 2px 2px 0 #555, inset -2px -2px 0 #0d0d0d, 0 6px 0 rgba(0, 0, 0, .35);
+}
+.toast.mc-adv.show { transform: translateY(0); }
+.mc-adv-top {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: .02em;
+  text-transform: uppercase; color: #ffff55; text-shadow: 2px 2px 0 #3f3f00;
+}
+.mc-adv-name { font-family: var(--font-mono); font-size: 14px; font-weight: 700; color: #fff; text-shadow: 2px 2px 0 #3f3f3f; line-height: 1.35; }
+
+/* ---------- panel polish ---------- */
+.ore-panel, .ore-widget, .ore-hero { overflow: hidden; }
+.ore-panel::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .10) 0 4px, transparent 4px 8px);
+}
+
+/* ---------- hide Discord-only chrome in the ore guild ---------- */
+.app[data-theme="ore"] .user-panel,
+.app[data-theme="ore"] .hdr-search { display: none !important; }
+
+@media (max-width: 560px) {
+  .mc-slot { width: 36px; height: 36px; }
+  .mc-slot img { width: 22px; height: 22px; }
+  .mc-hearts img { width: 11px; height: 11px; }
+  .mc-hearts img:nth-child(n+6) { display: none; }
+  .ore-hero-banner { min-height: 140px; }
+  .mc-block { width: 24px; height: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-cloud, .mc-block { animation: none !important; }
+}
+
+/* ---------- from extras.css ---------- */
+/* ============================================================
+   Pass 3: public links, socials, EanHost live panel preview
+   ============================================================ */
+
+/* ---------- socials and extra public repos ---------- */
+.social-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.social-chip {
+  display: flex; flex-direction: column; gap: 1px; padding: 9px 11px;
+  background: #1e1f22; border: 1px solid #111214; border-radius: 8px; text-decoration: none; color: var(--text);
+}
+.social-chip:hover { border-color: var(--blurple); background: #232428; }
+.social-label { font-size: 13px; font-weight: 700; color: #f2f3f5; }
+.social-handle { font-size: 12px; color: #949ba4; overflow-wrap: anywhere; }
+.also-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.also-link {
+  display: flex; flex-direction: column; gap: 2px; padding: 9px 11px;
+  background: #1e1f22; border: 1px solid #111214; border-radius: 8px; text-decoration: none; color: var(--text);
+}
+.also-link:hover { border-color: var(--blurple); background: #232428; }
+.also-link strong { font-size: 13.5px; color: #f2f3f5; }
+.also-link span { font-size: 12px; color: #949ba4; line-height: 1.35; }
+.cv2-lead a, .cv2-note a { color: #00a8fc; text-decoration: none; }
+.cv2-lead a:hover, .cv2-note a:hover { text-decoration: underline; }
+
+/* ---------- EanHost sign-in panel, copied locally as art ---------- */
+.cv2-section.eh-sec { gap: 16px; align-items: center; }
+.eh-panel {
+  flex: none; width: 216px; padding: 14px; border-radius: 12px;
+  background: #fff; color: #111827; font-family: var(--font-ui); font-size: 12px; line-height: 1.35;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .45), 0 0 0 1px rgba(0, 0, 0, .3);
+}
+.eh-top { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; }
+.eh-top img { border-radius: 5px; display: block; }
+.eh-live {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px;
+  font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  color: #15803d; background: #dcfce7; border-radius: 999px;
+}
+.eh-live i { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; display: block; }
+.eh-title { margin-top: 10px; font-size: 17px; font-weight: 700; line-height: 1.2; }
+.eh-sub { margin: 2px 0 9px; font-size: 11px; color: #6b7280; }
+.eh-link { color: #2563eb; }
+.eh-field { margin-bottom: 7px; }
+.eh-field span { display: block; margin-bottom: 2px; font-size: 10.5px; font-weight: 600; color: #374151; }
+.eh-input { height: 26px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .05); }
+.eh-row { display: flex; align-items: center; gap: 5px; margin: 2px 0 9px; font-size: 10.5px; color: #374151; white-space: nowrap; }
+.eh-box { width: 11px; height: 11px; border: 1px solid #9ca3af; border-radius: 3px; flex: none; }
+.eh-forgot { margin-left: auto; color: #2563eb; }
+.eh-btn { background: #f59e0b; color: #fff; text-align: center; font-weight: 700; font-size: 12.5px; padding: 7px 10px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+.eh-foot { margin-top: 9px; text-align: center; font-size: 9.5px; color: #9ca3af; }
+
+@media (max-width: 680px) {
+  .cv2-section.eh-sec { flex-direction: column; align-items: stretch; gap: 12px; }
+  .cv2-section.eh-sec .cv2-text { flex: none; width: 100%; }
+  .eh-panel { width: 100%; max-width: 280px; }
+}
+@media (max-width: 560px) {
+  .social-grid { grid-template-columns: repeat(2, 1fr); }
+  .also-links { grid-template-columns: 1fr; }
+}
