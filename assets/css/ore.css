@@ -1,0 +1,298 @@
+/* ============================================================
+   Eandab0t portfolio - Minecraft / Ore UI skin
+   Used by the "Ean's Blockyard" server, the #hosting widget,
+   ore project modals and the optional /ore mode in HQ.
+   ============================================================ */
+
+/* ---------- shared Ore UI pieces (also used inside Discord channels) ---------- */
+.ore-panel, .ore-widget, .ore-hero {
+  position: relative;
+  max-width: 680px;
+  background-color: #24262a;
+  background-image: linear-gradient(rgba(36, 38, 42, .9), rgba(36, 38, 42, .9)), var(--tex-stone);
+  background-size: auto, 64px 64px;
+  border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .16), inset -2px -2px 0 rgba(0, 0, 0, .55), 0 4px 0 rgba(0, 0, 0, .4);
+  padding: 16px;
+  color: #eceff1;
+  font-size: 15px;
+  line-height: 1.5;
+  border-radius: 0;
+}
+.ore-panel-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding-bottom: 10px; margin-bottom: 12px;
+  border-bottom: 2px solid rgba(0, 0, 0, .55);
+  box-shadow: 0 2px 0 rgba(255, 255, 255, .08);
+  min-height: 34px;
+}
+.ore-text { flex: 1; min-width: 0; }
+.ore-text p { margin: 0 0 8px; }
+.ore-text p:last-child { margin-bottom: 0; }
+.ore-split { display: flex; gap: 16px; align-items: flex-start; }
+.ore-art-col { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: none; }
+.ore-big-art {
+  width: 96px; height: 96px; flex: none; image-rendering: pixelated; display: block;
+  border: 2px solid #000; background: #17181a;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .16), 0 3px 0 rgba(0, 0, 0, .35);
+}
+.hearts { display: flex; gap: 3px; }
+.hearts img { image-rendering: pixelated; display: block; }
+.ore-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ore-actions .ore-btn { flex: 1 1 150px; justify-content: center; }
+
+.ore-btn {
+  appearance: none; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.15;
+  letter-spacing: .02em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .65);
+  background-color: #5b5e63;
+  background-image: linear-gradient(var(--tint, rgba(0, 0, 0, 0)), var(--tint, rgba(0, 0, 0, 0))), var(--tex-stone);
+  background-size: auto, 48px 48px;
+  border: 2px solid #000; border-radius: 0;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .28), inset -2px -2px 0 rgba(0, 0, 0, .42), 0 3px 0 rgba(0, 0, 0, .55);
+  padding: 10px 14px; min-height: 42px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+  transition: transform .05s ease;
+}
+.ore-btn:hover { --tint: rgba(86, 190, 74, .82); }
+.ore-btn-primary { --tint: rgba(47, 122, 43, .86); }
+.ore-btn-primary:hover { --tint: rgba(86, 190, 74, .92); }
+.ore-btn:active {
+  transform: translateY(2px);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .5), inset -2px -2px 0 rgba(255, 255, 255, .08), 0 1px 0 rgba(0, 0, 0, .5);
+}
+.ore-chip {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: #ffe08a; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .16);
+  padding: 3px 7px; white-space: nowrap; line-height: 1.3;
+}
+.ore-tag {
+  display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+  color: #f1f1f1; background: rgba(0, 0, 0, .32); border: 1px solid rgba(255, 255, 255, .18);
+  padding: 2px 7px; line-height: 1.4;
+}
+.tag-ore { margin: 10px 0 2px; }
+.ore-note { font-size: 12.5px; color: #b9bfc4; }
+.ore-link { color: #ffe08a; }
+
+.pix-btn {
+  background: transparent; border: 0; padding: 0; cursor: pointer; line-height: 0;
+  display: inline-block; flex: none;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45));
+  transition: transform .12s ease, filter .12s ease;
+}
+.pix-btn img { image-rendering: pixelated; display: block; }
+.pix-btn:hover { transform: translateY(-3px); filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .4)) drop-shadow(0 0 8px rgba(255, 220, 120, .45)); }
+.pix-btn:active { transform: translateY(1px); }
+.pix-btn.spot-found { animation: spot-pop .5s ease; }
+.ore-vein .pix-btn { filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)) drop-shadow(0 0 6px rgba(127, 240, 255, .4)); }
+.ore-vein .pix-btn:hover { filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .4)) drop-shadow(0 0 12px rgba(127, 240, 255, .8)); }
+
+/* ---------- EanHost widget inside the Discord channel ---------- */
+.ore-widget { max-width: 560px; }
+.ore-widget-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding-bottom: 10px; margin-bottom: 12px;
+  border-bottom: 2px solid rgba(0, 0, 0, .55); box-shadow: 0 2px 0 rgba(255, 255, 255, .08);
+}
+.ore-widget-body { display: flex; gap: 14px; align-items: center; }
+.rack { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
+.rack img { image-rendering: pixelated; display: block; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .4)); }
+.ore-widget-text { flex: 1; min-width: 0; font-size: 14.5px; }
+.ore-widget .ore-actions .ore-btn { flex: 1 1 140px; }
+.rack-leds { display: inline-flex; gap: 4px; }
+.rack-leds i {
+  width: 6px; height: 6px; display: block; background: #6ff09a;
+  box-shadow: 0 0 6px rgba(111, 240, 154, .8); animation: led 1.8s steps(2, end) infinite;
+}
+.rack-leds i:nth-child(2) { animation-delay: .6s; background: #ffd24a; box-shadow: 0 0 6px rgba(255, 210, 74, .8); }
+.rack-leds i:nth-child(3) { animation-delay: 1.2s; }
+
+/* ============================================================
+   Ore server chrome
+   ============================================================ */
+.app[data-theme="ore"] .members,
+.app[data-theme="ore"] #membersBtn { display: none !important; }
+.app[data-theme="ore"] .scrim { display: none !important; }
+
+.app[data-theme="ore"] .chat {
+  background-color: #141517;
+  background-image: linear-gradient(rgba(20, 21, 23, .9), rgba(20, 21, 23, .9)), var(--tex-deepslate);
+  background-size: auto, 64px 64px;
+}
+.app[data-theme="ore"] .chat-header {
+  height: 52px; padding: 0 12px;
+  background-color: #1b1c1f;
+  background-image: linear-gradient(rgba(27, 28, 31, .82), rgba(27, 28, 31, .82)), var(--tex-deepslate);
+  background-size: auto, 64px 64px;
+  border-bottom: 2px solid #000;
+  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .07), 0 3px 0 rgba(0, 0, 0, .35);
+}
+.app[data-theme="ore"] .hdr-title { line-height: 1; }
+.app[data-theme="ore"] .hdr-icon { color: #d5d8db; border-radius: 0; }
+.app[data-theme="ore"] .hdr-icon:hover { background: rgba(255, 255, 255, .09); color: #fff; }
+.app[data-theme="ore"] .hdr-chip {
+  border-radius: 0; background: #2a2c2f; border: 2px solid #000;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .16), inset -1px -1px 0 rgba(0, 0, 0, .5);
+  color: #f1f1f1;
+}
+.app[data-theme="ore"] .hdr-chip:hover { background: #34373b; }
+
+.app[data-theme="ore"] .sidebar {
+  background-color: #1c1d20;
+  background-image: linear-gradient(rgba(28, 29, 32, .86), rgba(28, 29, 32, .86)), var(--tex-deepslate);
+  background-size: auto, 64px 64px;
+}
+.app[data-theme="ore"] .sidebar-head {
+  height: 52px; padding: 0 12px; justify-content: flex-start;
+  border-bottom: 2px solid #000; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .08);
+}
+.app[data-theme="ore"] .ch-label { color: #d9b96a; }
+.app[data-theme="ore"] .ch {
+  border: 2px solid transparent; border-radius: 0; color: #cfd2d6; height: 38px; margin-bottom: 3px;
+}
+.app[data-theme="ore"] .ch:hover { background: rgba(255, 255, 255, .07); color: #fff; }
+.app[data-theme="ore"] .ch.active {
+  color: #fff; font-weight: 700; text-shadow: 0 2px 0 rgba(0, 0, 0, .5);
+  background-color: #3f8f37;
+  background-image: linear-gradient(rgba(63, 143, 55, .86), rgba(63, 143, 55, .86)), var(--tex-stone);
+  background-size: auto, 48px 48px;
+  border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .25), inset -2px -2px 0 rgba(0, 0, 0, .35);
+}
+.app[data-theme="ore"] .sidebar-foot { border-top: 2px solid #000; color: #9aa0a6; }
+
+/* ---------- Ore messages ---------- */
+.ore-msg { max-width: 712px; padding: 0 16px; margin: 0 0 16px; animation: msg-in .18s ease-out; }
+.ore-msg-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; min-height: 22px; }
+.ore-msg-avatar {
+  width: 24px; height: 24px; flex: none; image-rendering: pixelated; display: block;
+  border: 2px solid #000; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .2);
+}
+.ore-msg-time, .ore-eph { font-size: 11.5px; color: #9aa0a6; }
+.ore-eph { border: 1px solid #55585c; padding: 0 4px; color: #c8ccd0; letter-spacing: .02em; font-size: 10.5px; }
+.ore-typing { display: flex; align-items: center; gap: 8px; color: #9aa0a6; }
+.ore-user-panel { background-color: #2c2e33; }
+.app[data-theme="ore"] .typing { padding: 2px 16px 6px; }
+
+.app[data-theme="ore"] .composer-area {
+  padding: 10px 14px 16px; background-color: #17181b;
+  border-top: 2px solid #000; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .06);
+}
+.app[data-theme="ore"] .composer {
+  background: #0f1012; border: 2px solid #000; border-radius: 0; padding: 4px;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .6), inset -2px -2px 0 rgba(255, 255, 255, .1);
+}
+.app[data-theme="ore"] .comp-btn { border-radius: 0; color: #c9ccd0; }
+.app[data-theme="ore"] .comp-btn:hover { background: #2a2c30; color: #fff; }
+.app[data-theme="ore"] .comp-send:hover { background: #3f8f37; }
+.app[data-theme="ore"] .comp-field #input { color: #f1f1f1; padding: 8px 6px; }
+
+/* ---------- hero (addons) ---------- */
+.ore-hero {
+  padding: 0; overflow: hidden; max-width: 680px;
+  background-color: #1b2440;
+  background-image: linear-gradient(rgba(22, 26, 46, .5), rgba(22, 26, 46, .5)), var(--tex-stone);
+  background-size: auto, 64px 64px;
+}
+.ore-hero-banner {
+  display: flex; align-items: flex-end; justify-content: center; gap: 12px;
+  padding: 22px 10px 12px; min-height: 98px;
+  background: linear-gradient(#1a2244 0%, #2c2a58 55%, #4a3a63 100%);
+}
+.ore-hero-banner img { image-rendering: pixelated; display: block; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .4)); }
+.ore-hero-banner img:nth-child(3) { transform: translateY(-6px); }
+.ore-hero-ground {
+  height: 12px; border-top: 2px solid #000; border-bottom: 2px solid #000;
+  background-color: #3f8f37;
+  background-image: linear-gradient(rgba(63, 143, 55, .3), rgba(63, 143, 55, .3)), var(--tex-grass);
+  background-size: auto, 64px 64px;
+}
+.ore-hero-text { padding: 18px 16px 20px; text-align: center; }
+.ore-hero-text .pixfont { display: block; margin: 0 auto; }
+.ore-hero-sub { margin-top: 10px; font-size: 13px; color: #d5d9e0; letter-spacing: .02em; }
+
+/* ---------- mining panel ---------- */
+.ore-vein {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  margin-top: 14px; padding: 12px;
+  background: rgba(0, 0, 0, .28); border: 2px solid rgba(0, 0, 0, .55);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .06);
+}
+.ore-vein > img { image-rendering: pixelated; display: block; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
+
+/* ---------- servers panel ---------- */
+.ore-moss-row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-top: 14px; padding-top: 12px; border-top: 2px solid rgba(0, 0, 0, .45);
+}
+.ore-moss-row > img { image-rendering: pixelated; display: block; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .45)); }
+.ore-moss-row .ore-note { flex: 1 1 140px; }
+
+/* ---------- Ore modal ---------- */
+.ore-modal {
+  background-color: #24262a;
+  background-image: linear-gradient(rgba(36, 38, 42, .92), rgba(36, 38, 42, .92)), var(--tex-stone);
+  background-size: auto, 64px 64px;
+  border: 2px solid #000; border-radius: 0;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .16), inset -2px -2px 0 rgba(0, 0, 0, .55), 0 12px 0 rgba(0, 0, 0, .35);
+  color: #eceff1;
+}
+.ore-modal .modal-title, .ore-modal .modal-tagline { color: #fff; }
+.ore-modal .modal-meta, .ore-modal .modal-note { color: #b9bfc4; }
+.ore-modal .modal-body p { color: #dfe3e6; }
+.ore-modal .modal-x { color: #e8e8e8; border-radius: 0; }
+.ore-modal .modal-x:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.ore-modal .modal-foot { background: rgba(0, 0, 0, .35); border-top: 2px solid rgba(0, 0, 0, .55); }
+.ore-modal .dbtn {
+  border-radius: 0; border: 2px solid #000; text-transform: uppercase; letter-spacing: .02em;
+  font-weight: 700; text-shadow: 0 2px 0 rgba(0, 0, 0, .55);
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .24), inset -2px -2px 0 rgba(0, 0, 0, .4), 0 3px 0 rgba(0, 0, 0, .45);
+  background-color: #5b5e63;
+  background-image: linear-gradient(var(--tint, rgba(0, 0, 0, 0)), var(--tint, rgba(0, 0, 0, 0))), var(--tex-stone);
+  background-size: auto, 48px 48px;
+}
+.ore-modal .dbtn:hover { --tint: rgba(86, 190, 74, .82); background-color: #5b5e63; }
+.ore-modal .dbtn-primary { background-color: #3f8f37; --tint: rgba(47, 122, 43, .86); }
+.ore-modal .dbtn-primary:hover { --tint: rgba(86, 190, 74, .92); }
+.ore-modal .tag-row .tag {
+  border-radius: 0; color: #f1f1f1; background: rgba(0, 0, 0, .32); border-color: rgba(255, 255, 255, .18);
+}
+
+/* ---------- /ore mode for HQ ---------- */
+.app.ore-hq .chat {
+  background-color: #313338;
+  background-image: linear-gradient(rgba(49, 51, 56, .93), rgba(49, 51, 56, .93)), var(--tex-deepslate);
+  background-size: auto, 64px 64px;
+}
+.app.ore-hq .chat-header { border-bottom: 2px solid #000; box-shadow: inset 0 -2px 0 rgba(255, 255, 255, .07); }
+.app.ore-hq .composer-area {
+  background-color: #2b2d31;
+  background-image: linear-gradient(rgba(43, 45, 49, .93), rgba(43, 45, 49, .93)), var(--tex-deepslate);
+  background-size: auto, 64px 64px;
+  border-top: 2px solid #000;
+}
+.app.ore-hq .composer { border-radius: 0; border: 2px solid #000; box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .45), inset -2px -2px 0 rgba(255, 255, 255, .08); }
+.app.ore-hq .comp-btn { border-radius: 0; }
+.app.ore-hq .cv2 { border-left-width: 6px; }
+
+@keyframes led { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .25; } }
+@keyframes spot-pop { 0% { transform: scale(1); } 45% { transform: scale(1.25) translateY(-4px); } 100% { transform: scale(1); } }
+
+/* ---------- responsive ---------- */
+@media (max-width: 560px) {
+  .ore-msg { padding: 0 10px; }
+  .ore-panel, .ore-widget { padding: 12px; }
+  .app[data-theme="ore"] .chat-header { padding: 0 6px; }
+  .app[data-theme="ore"] .composer-area { padding: 8px 8px 12px; }
+  .ore-actions .ore-btn { flex: 1 1 100%; }
+  .ore-widget-body { gap: 10px; }
+  .rack img { width: 48px; height: 48px; }
+  .ore-hero-banner { gap: 8px; padding: 18px 6px 10px; }
+  .ore-hero-banner img { transform: scale(.85); }
+}
+@media (max-width: 520px) {
+  .ore-split { flex-direction: column; gap: 12px; }
+  .ore-big-art { width: 80px; height: 80px; }
+  .ore-art-col { flex-direction: row; align-items: center; }
+  .ore-panel-head { gap: 8px; }
+}
