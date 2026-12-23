@@ -1,0 +1,101 @@
+/* ============================================================
+   Pass 2 extras: real image thumbs, contact cards, bot panels,
+   ProxiChat voice demo. Loaded after app.css and ore.css.
+   ============================================================ */
+
+/* real files in assets/img/ never use pixel scaling */
+img[src*="assets/img/"] { image-rendering: auto; }
+
+/* link buttons keep Discord button text colour (not message link blue) */
+a.dbtn, a.dbtn:hover, a.dbtn:focus, a.ore-btn, a.ore-btn:hover, a.ore-btn:focus {
+  color: #fff; text-decoration: none;
+}
+
+.cv2-thumb.is-photo, .modal-thumb.is-photo, .ore-big-art.is-photo {
+  object-fit: contain; background: #1e1f22; padding: 6px;
+}
+
+/* ---------- contact channel ---------- */
+.contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.contact-card {
+  display: flex; flex-direction: column; gap: 6px; padding: 12px;
+  background: #1e1f22; border: 1px solid #111214; border-radius: 8px;
+}
+.contact-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #949ba4; }
+.contact-val { font-size: 16px; font-weight: 700; color: #f2f3f5; overflow-wrap: anywhere; }
+.contact-card .dbtn { width: 100%; justify-content: center; }
+
+/* ---------- bot panels in chat ---------- */
+.bot-rows { display: flex; flex-direction: column; gap: 4px; margin: 2px 0; }
+.bot-row {
+  display: flex; align-items: baseline; gap: 8px; padding: 6px 8px;
+  font-size: 14px; background: rgba(0, 0, 0, .16); border-radius: 4px;
+}
+.bot-rank { flex: none; width: 24px; text-align: center; }
+.bot-name { flex: 1; min-width: 0; font-weight: 600; color: #f2f3f5; overflow-wrap: anywhere; }
+.bot-you {
+  display: inline-block; padding: 1px 5px; margin-left: 2px; vertical-align: middle;
+  font-size: 10px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+  background: #5865f2; color: #fff; border-radius: 3px;
+}
+.bot-val { flex: none; font-size: 13px; color: #b5bac1; white-space: nowrap; }
+.bot-sub { margin-top: 4px; font-size: .92rem; }
+.bot-shot {
+  display: block; width: 100%; height: auto; margin-bottom: 8px;
+  border-radius: 6px; border: 1px solid rgba(0, 0, 0, .35); background: #1e1f22;
+}
+.bot-panel-foot { margin-top: 10px; }
+.ore-text .bot-row { background: rgba(0, 0, 0, .28); }
+
+/* ---------- bot modals (gamertag, share code) ---------- */
+.bot-form { display: flex; flex-direction: column; gap: 8px; }
+.bot-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: #b5bac1; }
+.bot-input {
+  width: 100%; padding: 10px 12px; font: inherit; font-size: 15px; color: #dbdee1;
+  background: #1e1f22; border: 1px solid #111214; border-radius: 4px;
+}
+.bot-input:focus { outline: 2px solid #5865f2; outline-offset: 1px; }
+.bot-err { font-size: 13px; color: #f23f43; }
+.bot-form-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.modal-facts { margin-bottom: 2px; }
+
+/* ---------- cameo cards ---------- */
+.cameo-shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 2px; }
+.cameo-shots img {
+  display: block; width: 100%; height: auto; border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, .4); background: #1e1f22;
+}
+.cameo-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cameo-links .dbtn, .cameo-links .ore-btn { flex: 0 0 auto; min-height: 0; padding: 7px 12px; font-size: 13px; }
+
+/* ---------- ProxiChat voice distance demo ---------- */
+.pxc-demo { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: #2b2d31; border-radius: 8px; }
+.pxc-heads { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.pxc-heads img { width: 56px; height: 56px; border-radius: 6px; }
+.pxc-waves { display: flex; align-items: center; gap: 3px; height: 28px; }
+.pxc-waves i { display: block; width: 4px; border-radius: 2px; background: #a870ff; height: 9px; }
+.pxc-waves i:nth-child(2) { height: 22px; }
+.pxc-gain { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #b5bac1; }
+.pxc-bar { flex: 1; height: 12px; border-radius: 6px; background: #1e1f22; overflow: hidden; }
+.pxc-bar i { display: block; height: 100%; width: 100%; background: #23a55a; transition: width .12s linear; }
+.pxc-bar i.fade { background: #f0b232; }
+.pxc-bar i.off { background: #ed4245; }
+.pxc-gain b { flex: none; width: 44px; text-align: right; color: #f2f3f5; }
+.pxc-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 600; color: #f2f3f5; }
+.pxc-range { width: 100%; margin: 0; accent-color: #a870ff; }
+.pxc-check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #dbdee1; }
+.pxc-check input { width: 16px; height: 16px; accent-color: #a870ff; }
+.pxc-state {
+  padding: 6px 8px; border-radius: 4px; text-align: center;
+  font-size: 13px; font-weight: 700; color: #c9cdfb; background: #1e1f22;
+}
+
+@media (max-width: 520px) {
+  .bot-row { font-size: 13px; gap: 6px; }
+  .bot-val { font-size: 12px; }
+  .cameo-links .dbtn, .cameo-links .ore-btn { flex: 1 1 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pxc-bar i { transition: none; }
+}
