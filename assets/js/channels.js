@@ -64,7 +64,7 @@
         btn("Open bot playground", 'data-goto="bot-playground"', "secondary"),
       ])
     );
-    var spoiler = '<div class="msg-text">' + md("> **Spoiler:** seven projects are hiding around this site. Want a hint? ||Something shiny is buried in the Minecraft corner.||") + "</div>";
+    var spoiler = '<div class="msg-text">' + md("> **Spoiler:** eight projects are hiding around this site. Want a hint? ||Something shiny is buried in the Minecraft corner.||") + "</div>";
     return [mkMsg("bot", embed), mkMsg("bot", list), mkMsg("bot", spoiler)];
   };
 
@@ -91,7 +91,18 @@
       "</div>" +
       '<div class="dembed-footer">Email and Discord only \u00B7 no contact forms</div>' +
       "</div>";
-    return [mkMsg("bot", card), mkMsg("bot", extra)];
+    var socials = DATA.owner.socials || [];
+    var socialCard = socials.length ? cv2("#5865f2",
+      sec(
+        '<div class="cv2-h1">\u{1F310} Find me around</div>' +
+        '<div class="cv2-lead">Every public profile in one place. All open in a new tab.</div>'
+      ) + cv2div() +
+      '<div class="social-grid">' + socials.map(function (s) {
+        return '<a class="social-chip" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer"><span class="social-label">' + esc(s.label) + '</span><span class="social-handle">' + esc(s.handle) + " \u2197</span></a>";
+      }).join("") + "</div>" +
+      '<div class="cv2-note">Profiles listed on my CurseForge and GitHub pages. Your browser only opens a tab when you click.</div>'
+    ) : "";
+    return socialCard ? [mkMsg("bot", card), mkMsg("bot", extra), mkMsg("bot", socialCard)] : [mkMsg("bot", card), mkMsg("bot", extra)];
   };
 
   function projectCardHtml(p) {
@@ -106,8 +117,15 @@
     var list = state.projectFilter === "all" ? DATA.projects : DATA.projects.filter(function (p) { return p.category === state.projectFilter; });
     var inner = list.map(function (p, i) { return (i ? cv2div() : "") + projectCardHtml(p); }).join("");
     if (!list.length) inner = '<div class="dim">No projects in this category yet.</div>';
+    var also = (DATA.moreRepos && DATA.moreRepos.length && state.projectFilter === "all")
+      ? cv2div() +
+        '<div class="cv2-h2">Also public on GitHub</div>' +
+        '<div class="also-links">' + DATA.moreRepos.map(function (r) {
+          return '<a class="also-link" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer"><strong>' + esc(r.name) + ' \u2197</strong><span>' + esc(r.note) + "</span></a>";
+        }).join("") + "</div>"
+      : "";
     return cv2("#5865f2",
-      inner + cv2div() +
+      inner + also + cv2div() +
       '<div class="cv2-note">More projects are hidden around this site. Open <button type="button" class="link-btn" data-goto="cameo-hunt">#cameo-hunt</button> to start looking.</div>',
       "cv2-list"
     );
@@ -122,29 +140,57 @@
 
   CHANNELS.hosting = function () {
     var p = project("eanhost");
+    var liveUrl = (DATA.owner && DATA.owner.eanhostUrl) || "https://eanhost.dpdns.org";
     var embed = '<div class="dembed" style="--accent:' + p.accent + '">' +
       '<div class="dembed-author"><img src="' + projectThumb(p) + '" alt="">' + esc(p.name) + "</div>" +
       '<div class="dembed-title">' + esc(p.tagline) + "</div>" +
       '<div class="dembed-desc">' + esc(p.description) + "</div>" +
       '<div class="dembed-fields">' +
+      '<div class="dfield"><div class="dfield-name">Status</div><div class="dfield-val"><strong>Live</strong> \u00B7 active users</div></div>' +
+      '<div class="dfield"><div class="dfield-name">Sign in</div><div class="dfield-val"><a href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">eanhost.dpdns.org</a></div></div>' +
       '<div class="dfield"><div class="dfield-name">Built on</div><div class="dfield-val">Pelican</div></div>' +
       '<div class="dfield"><div class="dfield-name">Public repo</div><div class="dfield-val">EanHost-Android \u00B7 MIT</div></div>' +
-      '<div class="dfield"><div class="dfield-name">Latest release</div><div class="dfield-val">v1.0.0-beta.1</div></div>' +
       "</div>" + tagRow(p.tags) +
       actions([
-        btn("Project details", 'data-project="' + p.id + '"', "primary"),
+        '<a class="dbtn dbtn-primary" href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">Open EanHost \u2197</a>',
+        btn("Project details", 'data-project="' + p.id + '"', "secondary"),
         '<a class="dbtn dbtn-secondary" href="https://github.com/Eandab0t/EanHost-Android" target="_blank" rel="noopener noreferrer">EanHost-Android \u2197</a>',
       ]) +
       "</div>";
+    var panel = '<div class="eh-panel" role="img" aria-label="Preview of the EanHost sign-in page">' +
+      '<div class="eh-top"><img src="assets/img/eanhost-64.webp" alt="" width="22" height="22"><span>EanHost</span><span class="eh-live"><i></i>Live</span></div>' +
+      '<div class="eh-title">Sign in</div>' +
+      '<div class="eh-sub">or <span class="eh-link">sign up for an account</span></div>' +
+      '<div class="eh-field"><span>Login *</span><div class="eh-input"></div></div>' +
+      '<div class="eh-field"><span>Password *</span><div class="eh-input"></div></div>' +
+      '<div class="eh-row"><span class="eh-box"></span>Remember me<span class="eh-forgot">Forgot password?</span></div>' +
+      '<div class="eh-btn">Sign in</div>' +
+      '<div class="eh-foot">\u00A9 2026 EanHost \u00B7 Powered by Pelican</div>' +
+      "</div>";
+    var liveCard = cv2("#3b82f6",
+      '<div class="cv2-section eh-sec"><div class="cv2-text">' +
+      '<div class="cv2-h1">\u{1F7E2} EanHost is live</div>' +
+      '<div class="cv2-lead">A real hosting service at <a href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">eanhost.dpdns.org</a>, with active users.</div>' +
+      '<div class="msg-text">' + md("People sign in, manage their services and run on the panel every day. The sign-in card on the right is a local copy of that page \u2014 the real one opens in a new tab.") + "</div>" +
+      "</div>" + panel + "</div>" +
+      actions([
+        '<a class="dbtn dbtn-primary" href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">Open EanHost \u2197</a>',
+        btn("Project details", 'data-project="' + p.id + '"', "secondary"),
+      ]) +
+      '<div class="reactions" role="group" aria-label="Reactions">' +
+      [["\u{1F525}", 4], ["\u{1F7E2}", 3], ["\u{1F5C4}\uFE0F", 2]].map(function (r) {
+        return '<button type="button" class="react" data-action="react" data-emoji="' + r[0] + '" aria-pressed="false"><span class="react-e">' + r[0] + '</span><span class="react-c">' + r[1] + "</span></button>";
+      }).join("") + "</div>"
+    );
     var widget = '<div class="ore-widget">' +
-      '<div class="ore-widget-head">' + PF.img("EANHOST", { scale: 2, color: "#ffe08a" }) + '<span class="ore-chip">PELICAN</span></div>' +
+      '<div class="ore-widget-head">' + PF.img("EANHOST", { scale: 2, color: "#ffe08a" }) + '<span class="ore-live"><i></i>LIVE</span></div>' +
       '<div class="ore-widget-body">' +
       '<div class="rack" aria-hidden="true">' + ico("server", 64) + '<span class="rack-leds"><i></i><i></i><i></i></span></div>' +
-      '<div class="ore-widget-text">' + md("A little piece of the hosting corner, in block form. The real panel lives in **EanHost**, and **EanHost-Android** puts old tablets to work over adb.") + "</div>" +
+      '<div class="ore-widget-text">' + md("EanHost is live and in use at **eanhost.dpdns.org**. The hosting corner in block form: the panel, and **EanHost-Android**, which puts old tablets to work over adb.") + "</div>" +
       "</div>" +
-      '<div class="ore-actions">' + oreBtn("Details", 'data-project="' + p.id + '"', "primary") + oreBtn("Visit the Minecraft corner", 'data-goto="servers"', "") + "</div>" +
+      '<div class="ore-actions">' + '<a class="ore-btn ore-btn-primary" href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">Open EanHost \u2197</a>' + oreBtn("Details", 'data-project="' + p.id + '"', "") + oreBtn("Visit the Minecraft corner", 'data-goto="servers"', "") + "</div>" +
       "</div>";
-    return [mkMsg("bot", embed), mkMsg("bot", widget)];
+    return [mkMsg("bot", embed), mkMsg("bot", liveCard), mkMsg("bot", widget)];
   };
 
   CHANNELS["bot-playground"] = function () {
@@ -194,7 +240,7 @@
     var intro = cv2("#f0b232",
       sec(
         '<div class="cv2-h1">\u2728 Cameo hunt</div>' +
-        '<div class="msg-text">' + md("Some projects are not listed in `#projects`. They hide around this site as cameos \u2014 seven of them.\nClick odd things, try odd buttons, or type a hidden name in chat. Each one you find shows up here.") + "</div>",
+        '<div class="msg-text">' + md("Some projects are not listed in `#projects`. They hide around this site as cameos \u2014 eight of them.\nClick odd things, try odd buttons, or type a hidden name in chat. Each one you find shows up here.") + "</div>",
         '<img class="cv2-thumb" src="' + IMG.star + '" alt="">'
       )
     );
@@ -206,7 +252,10 @@
     var p = project("blurrys-java-pvp");
     var hero = '<div class="ore-hero">' +
       '<div class="ore-hero-banner" aria-hidden="true">' +
-      ico("pickaxe", 44) + ico("diamond", 36) + ico("creeper", 48) + ico("grass", 36) + ico("sword", 44) +
+      ico("pickaxe", 44) + ico("diamond", 36) + ico("creeper", 48) + ico("grass", 36) +
+      '<button type="button" class="pix-btn" data-cameo="swordpacks" aria-label="A sharp sword">' + ico("sword", 44) + "</button>" +
+      '<span class="mc-cloud mc-cloud-1"></span><span class="mc-cloud mc-cloud-2"></span>' +
+      '<span class="mc-block mc-block-grass"></span><span class="mc-block mc-block-ore"></span>' +
       "</div>" +
       '<div class="ore-hero-ground" aria-hidden="true"></div>' +
       '<div class="ore-hero-text">' +
@@ -285,6 +334,7 @@
 
   CHANNELS.servers = function () {
     var p = project("eanhost");
+    var liveUrl = (DATA.owner && DATA.owner.eanhostUrl) || "https://eanhost.dpdns.org";
     var panel = orePanel("SERVERS",
       '<div class="ore-split">' +
       '<div class="ore-art-col">' +
@@ -292,10 +342,11 @@
       '<div class="rack-leds" aria-hidden="true"><i></i><i></i><i></i></div>' +
       "</div>" +
       '<div class="ore-text"><p>I run and build Minecraft servers and the panels behind them.</p>' +
-      "<p>My hosting project, <strong>EanHost</strong>, is built on Pelican. <strong>EanHost-Android</strong> turns old Android tablets into a supervised fleet over adb.</p></div>" +
+      '<p>My hosting service, <strong>EanHost</strong>, is live at <a class="ore-link" href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">eanhost.dpdns.org</a> and has active users. It is built on Pelican. <strong>EanHost-Android</strong> turns old Android tablets into a supervised fleet over adb.</p></div>' +
       "</div>" +
       '<div class="ore-actions">' +
-      oreBtn("EanHost details", 'data-project="' + p.id + '"', "primary") +
+      '<a class="ore-btn ore-btn-primary" href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">Open EanHost \u2197</a>' +
+      oreBtn("EanHost details", 'data-project="' + p.id + '"', "") +
       oreBtn("#hosting in HQ", 'data-goto="hosting"', "") +
       "</div>" +
       '<div class="ore-moss-row">' +
