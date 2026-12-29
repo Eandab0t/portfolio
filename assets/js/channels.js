@@ -124,15 +124,22 @@
           return '<a class="also-link" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer"><strong>' + esc(r.name) + ' \u2197</strong><span>' + esc(r.note) + "</span></a>";
         }).join("") + "</div>"
       : "";
+    var contributed = (DATA.contributedRepos && DATA.contributedRepos.length && state.projectFilter === "all")
+      ? cv2div() +
+        '<div class="cv2-h2">Contributed &amp; forked</div>' +
+        '<div class="also-links">' + DATA.contributedRepos.map(function (r) {
+          return '<a class="also-link" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer"><strong>' + esc(r.name) + ' \u2197</strong><span>' + esc(r.note) + "</span></a>";
+        }).join("") + "</div>"
+      : "";
     return cv2("#5865f2",
-      inner + also + cv2div() +
+      inner + also + contributed + cv2div() +
       '<div class="cv2-note">More projects are hidden around this site. Open <button type="button" class="link-btn" data-goto="cameo-hunt">#cameo-hunt</button> to start looking.</div>',
       "cv2-list"
     );
   }
   CHANNELS.projects = function () {
     var head = cv2("#5865f2",
-      sec('<div class="cv2-h1">\u{1F9ED} Projects</div><div class="msg-text">' + md("Main work. Use the menu to filter by category, then press **Details** on a card.") + "</div>") +
+      sec('<div class="cv2-h1">\u{1F9ED} Projects</div><div class="msg-text">' + md("Main work, with Discord bots first. Use the menu to filter by category, then press **Details** on a card.") + "</div>") +
       '<div data-select="project-filter"></div>'
     );
     return [mkMsg("bot", head), mkMsg("bot", projectListHtml(), { key: "project-list" })];
