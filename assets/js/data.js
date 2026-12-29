@@ -101,6 +101,7 @@ window.PORTFOLIO = {
 
   categories: [
     { id: "all", label: "All projects", emoji: "\u{1F5C2}\uFE0F" },
+    { id: "discord", label: "Discord bots", emoji: "\u{1F916}" },
     { id: "minecraft", label: "Minecraft", emoji: "\u26CF\uFE0F" },
     { id: "hosting", label: "Hosting", emoji: "\u{1F5C4}\uFE0F" },
     { id: "apps", label: "Apps & web", emoji: "\u{1F5A5}\uFE0F" },
@@ -108,12 +109,17 @@ window.PORTFOLIO = {
 
   /* More public repos shown as small link rows under #projects. */
   moreRepos: [
-    { name: "DiscordEmbeder", note: "Visual builder for Discord Components V2 messages", url: "https://github.com/Eandab0t/DiscordEmbeder" },
     { name: "Tessellate", note: "Offline pattern studio for seamless tiles", url: "https://github.com/Eandab0t/Tessellate" },
-    { name: "ScriptPlayground-Lab", note: "Local Discord bot UI sandbox", url: "https://github.com/Eandab0t/ScriptPlayground-Lab" },
     { name: "gh-guard", note: "Protects GitHub repos from force-pushes and secret pushes", url: "https://github.com/Eandab0t/gh-guard" },
-    { name: "template-mover", note: "Copies a Discord server structure to another guild", url: "https://github.com/Eandab0t/template-mover" },
     { name: "github-project-launch-kit", note: "Pre-launch checks for GitHub repos", url: "https://github.com/Eandab0t/github-project-launch-kit" },
+    { name: "PocketForge", note: "Mobile development research: Codex and local tools on a phone", url: "https://github.com/Eandab0t/PocketForge" },
+    { name: "vizio-d40f-g9-lab", note: "Hardware and firmware research on a Vizio D40f-G9 TV", url: "https://github.com/Eandab0t/vizio-d40f-g9-lab" },
+  ],
+
+  /* Repos the owner forked and contributed to. Shown under #projects. */
+  contributedRepos: [
+    { name: "Lemonade", note: "Fork of lemonade-sdk/lemonade \u00B7 local LLM server", url: "https://github.com/Eandab0t/lemonade" },
+    { name: "PhotoCraft", note: "Fork of storytold/photocraft \u00B7 image editor in Rust", url: "https://github.com/Eandab0t/photocraft" },
   ],
 
   /* Main projects shown in #projects.
@@ -121,6 +127,107 @@ window.PORTFOLIO = {
      facts: optional [[name, value]] pairs shown in the details modal.
      links: optional [{ label, url }] -> rendered as buttons in the details modal. */
   projects: [
+    {
+      id: "eanxp",
+      name: "EanXP",
+      category: "discord",
+      categoryLabel: "Discord bot",
+      tagline: "Discord XP and level bot with daily streaks, leaderboards and prestige.",
+      description:
+        "EanXP (E_XP) rewards chat with 15\u201325 XP per message on a 60 second cooldown. Members track text and voice XP, claim a daily reward, climb the leaderboard and unlock tiers from Newcomer to Diamond. The level curve is 125 \u00D7 1.05^level.",
+      tags: ["Discord bot", "XP", "Levels", "Leaderboard"],
+      accent: "#5865f2",
+      thumb: { icon: "star", bg: ["#5865f2", "#2f3a9e"] },
+      facts: [
+        ["Commands", "/profile \u00B7 /leaderboard \u00B7 /daily"],
+        ["XP per message", "15\u201325 \u00B7 60 s cooldown"],
+        ["Level curve", "125 \u00D7 1.05^level"],
+        ["Tiers", "Newcomer to Diamond \u00B7 prestige unlocks at level 50"],
+      ],
+      note: "The bot source is private for now. The local demo in #bot-playground runs the same commands.",
+      links: [],
+      actions: [{ label: "Open bot playground", channel: "bot-playground", style: "secondary" }],
+    },
+    {
+      id: "blurrys-verify-bot",
+      name: "Blurry's Verify Bot",
+      category: "discord",
+      categoryLabel: "Discord bot",
+      tagline: "Discord bot that links Minecraft accounts for the Blurry's Java PvP Patreon portal.",
+      description:
+        "Blurry's Verify Bot handles the Discord side of the Blurry's Java PvP Patreon portal. /bp-link starts a link request for one Minecraft Bedrock account and the bot tracks verification state. /bp-config saves an addon share code, /bp-ping reports latency, and /bp-update opens the owner update panel with update, reload, rollback and restart actions.",
+      tags: ["Discord bot", "Minecraft", "Patreon", "Verification"],
+      accent: "#e08a2b",
+      thumb: { icon: "signal", bg: ["#e08a2b", "#8a4a17"] },
+      facts: [
+        ["Commands", "/bp-link \u00B7 /bp-ping \u00B7 /bp-config \u00B7 /bp-update"],
+        ["Links", "One Minecraft Bedrock account per member"],
+        ["Panel", "Owner update, reload, rollback and restart wording"],
+      ],
+      note: "The bot source is private for now. Try the local demo commands in #bot-playground.",
+      links: [],
+      actions: [{ label: "Open bot playground", channel: "bot-playground", style: "secondary" }],
+    },
+    {
+      id: "discordembeder",
+      name: "DiscordEmbeder",
+      category: "discord",
+      categoryLabel: "Discord",
+      tagline: "Drag-and-drop builder for Discord Components V2 messages.",
+      description:
+        "DiscordEmbeder is a visual editor for Discord Components V2 messages. Build nested layouts on a drag-and-drop canvas, preview them live, and export builder code for discord.js and discord.py. It runs in the browser with no bot token and no backend. Built with TypeScript, React, Vite and Tailwind, MIT.",
+      tags: ["Discord", "Components V2", "Tool", "MIT"],
+      accent: "#5865f2",
+      thumb: { icon: "chat", bg: ["#5865f2", "#3b43b5"] },
+      facts: [
+        ["Stack", "TypeScript \u00B7 React \u00B7 Vite"],
+        ["Export", "discord.js and discord.py builder code"],
+        ["License", "MIT \u00B7 runs in the browser"],
+      ],
+      note: "Source, CI and build steps are on GitHub.",
+      links: [{ label: "DiscordEmbeder on GitHub", url: "https://github.com/Eandab0t/DiscordEmbeder" }],
+      actions: [],
+    },
+    {
+      id: "scriptplayground-lab",
+      name: "ScriptPlayground-Lab",
+      category: "discord",
+      categoryLabel: "Discord",
+      tagline: "Local playground for Discord bot interfaces and behavior.",
+      description:
+        "ScriptPlayground is a local development environment for testing Discord bots without connecting to Discord. Write and run discord.py or discord.js code, preview embeds and Components V2, press buttons and submit modals, run slash commands and replay saved scenarios in a Discord-style web or desktop app. Python with discord.py and Electron.",
+      tags: ["Discord", "Bot sandbox", "discord.py", "Local"],
+      accent: "#5865f2",
+      thumb: { icon: "cube", bg: ["#5865f2", "#2f3a9e"] },
+      facts: [
+        ["Stack", "Python \u00B7 discord.py \u00B7 Electron"],
+        ["Modes", "Web and desktop"],
+        ["Network", "No Discord connection by default"],
+      ],
+      note: "Scripts run with your local user permissions. Source and setup are on GitHub.",
+      links: [{ label: "ScriptPlayground-Lab on GitHub", url: "https://github.com/Eandab0t/ScriptPlayground-Lab" }],
+      actions: [],
+    },
+    {
+      id: "template-mover",
+      name: "TemplateMover",
+      category: "discord",
+      categoryLabel: "Discord",
+      tagline: "Copies a Discord server structure from one guild to another.",
+      description:
+        "TemplateMover copies categories, text and voice channels, roles and permission overwrites to another Discord server. It runs dry-run by default, never deletes anything, and reuses existing roles and channels with the same name. Python with discord.py, MIT.",
+      tags: ["Discord", "Utility", "Python", "MIT"],
+      accent: "#5865f2",
+      thumb: { icon: "grid", bg: ["#5865f2", "#2f3a9e"] },
+      facts: [
+        ["Copies", "Categories \u00B7 channels \u00B7 roles \u00B7 permissions"],
+        ["Default", "Dry-run \u00B7 no deletes"],
+        ["License", "MIT \u00B7 Python 3.8+"],
+      ],
+      note: "Source and usage steps are on GitHub.",
+      links: [{ label: "template-mover on GitHub", url: "https://github.com/Eandab0t/template-mover" }],
+      actions: [],
+    },
     {
       id: "blurrys-java-pvp",
       name: "Blurry's Java PvP",
