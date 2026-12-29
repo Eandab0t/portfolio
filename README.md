@@ -1,6 +1,6 @@
 # Eandab0t - portfolio
 
-Personal portfolio for **Eandab0t**. It looks like a small Discord server with a Minecraft / Ore UI corner, and it answers like a bot.
+Personal portfolio for **Eandab0t**. It is mainly a small Discord server, with a Minecraft / Ore UI corner that switches the UI to Minecraft when you open a Minecraft channel. It answers like a bot.
 
 - Live site: https://eandab0t.github.io/portfolio/
 - Plain HTML, CSS and JavaScript. No frameworks, no build step, no external fonts, no CDNs, no analytics, no API calls.
@@ -18,6 +18,8 @@ Everything you normally want to change is in **`assets/js/data.js`**:
 | EanHost live link | `owner.eanhostUrl` |
 | Main projects (cards, details modal, links) | `projects` |
 | Extra public repos shown under `#projects` | `moreRepos` |
+| Forked or contributed repos shown under `#projects` | `contributedRepos` |
+| Project filter categories (Discord first) | `categories` |
 | Hidden cameo projects and their clues | `cameos` |
 | Slash commands and bot chat lines | `commands`, `replies` |
 | Channels and server names | `guilds` |
@@ -82,7 +84,9 @@ assets/css/app.css      Discord-style shell and components
 assets/css/ore.css      Minecraft / Ore UI skin
 assets/css/extras.css   real image thumbs, contact cards, bot panels, voice demo
 assets/css/pass3.css    Discord user panel, search, message tools, Minecraft hero, hotbar HUD, socials, EanHost panel
+assets/css/pass4.css    Minecraft UI fonts (Minecraft Ten, Minecraft Five, Mojangles) for the Minecraft corner
 assets/img/             real logos, covers and screenshots copied from the owner's repos
+assets/fonts/           local Minecraft Ten, Minecraft Five and Mojangles fonts (SIL OFL) + license
 assets/js/data.js       all editable content
 assets/js/bots.js       local EanXP, Blurry's Verify Bot and ProxiChat command packs
 assets/js/channels.js   first messages of every channel (cards, panels, embeds)

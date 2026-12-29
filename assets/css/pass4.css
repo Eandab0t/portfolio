@@ -1,0 +1,73 @@
+/* ============================================================
+   Pass 4: Discord-first shell, real Minecraft UI fonts.
+   Font files live in assets/fonts (SIL OFL, from Mojang's
+   web-theme-bootstrap assets). Minecraft channels use:
+     Minecraft Ten    -> headings and display text
+     Minecraft Five   -> buttons, labels, tags and navigation
+     Mojangles        -> message body (the in-game font)
+   ============================================================ */
+
+@font-face { font-family: "Minecraft Ten"; src: url("../fonts/minecraft-ten.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Minecraft Five"; src: url("../fonts/minecraft-five.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Minecraft Five"; src: url("../fonts/minecraft-five-bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Mojangles"; src: url("../fonts/mojangles.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+
+:root {
+  --font-mc-display: "Minecraft Ten", "Minecraft Five", "Mojangles", "Segoe UI", sans-serif;
+  --font-mc-ui: "Minecraft Five", "Mojangles", "Segoe UI", Arial, sans-serif;
+  --font-mc-body: "Mojangles", "Minecraft Five", "Segoe UI", Arial, sans-serif;
+}
+
+/* Real Minecraft Ten text replaces the canvas pixel headings. */
+.pf-title {
+  display: inline-block; font-family: var(--font-mc-display); font-weight: 400;
+  font-size: calc(var(--pf-scale, 2) * 10px); line-height: 1.05; letter-spacing: .03em;
+  text-transform: uppercase; color: var(--pf-color, #fff);
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, .6); vertical-align: middle;
+}
+.ore-hero-text .pf-title { display: block; margin: 0 auto; }
+
+/* Ore UI pieces also appear inside Discord channels (#hosting). */
+.ore-panel, .ore-widget, .ore-hero { font-family: var(--font-mc-body); }
+.ore-text, .ore-widget-text { font-size: 16px; line-height: 1.55; }
+.ore-btn, .ore-chip, .ore-tag, .ore-live, .ore-note { font-family: var(--font-mc-ui); }
+.ore-btn { font-weight: 700; letter-spacing: .04em; }
+.ore-note { font-size: 12.5px; }
+.ore-chip, .ore-tag, .ore-live { letter-spacing: .05em; }
+
+/* Full Minecraft UI inside Minecraft channels (Ean's Blockyard). */
+.app[data-theme="ore"] .ore-msg-body,
+.app[data-theme="ore"] .composer #input,
+.app[data-theme="ore"] .hdr-topic,
+.app[data-theme="ore"] .sidebar-foot,
+.app[data-theme="ore"] .ore-typing,
+.app[data-theme="ore"] .ore-msg-time,
+.app[data-theme="ore"] .ore-eph { font-family: var(--font-mc-body); }
+.app[data-theme="ore"] .ch-name,
+.app[data-theme="ore"] .ch-label,
+.app[data-theme="ore"] .hdr-chip,
+.app[data-theme="ore"] .hdr-icon,
+.app[data-theme="ore"] .sidebar-head,
+.app[data-theme="ore"] .mc-level,
+.app[data-theme="ore"] .ore-btn,
+.app[data-theme="ore"] .ore-chip,
+.app[data-theme="ore"] .ore-tag,
+.app[data-theme="ore"] .ore-live { font-family: var(--font-mc-ui); }
+.app[data-theme="ore"] .ch-label { font-size: 11.5px; letter-spacing: .07em; }
+.app[data-theme="ore"] .ch-name { font-size: 14px; letter-spacing: .02em; }
+
+/* Ore project modal (opens from a Minecraft channel). */
+.ore-modal { font-family: var(--font-mc-body); }
+.ore-modal .dfield-name, .ore-modal .dbtn, .ore-modal .tag { font-family: var(--font-mc-ui); }
+
+/* Advancement toast is outside #app, so style it directly. */
+.toast.mc-adv .mc-adv-top { font-family: var(--font-mc-ui); letter-spacing: .04em; }
+.toast.mc-adv .mc-adv-name { font-family: var(--font-mc-body); font-weight: 400; }
+
+/* /ore mode in HQ gets the Minecraft fonts with the textures. */
+.app.ore-hq .msg-content, .app.ore-hq .composer #input, .app.ore-hq .hdr-topic { font-family: var(--font-mc-body); }
+.app.ore-hq .msg-author, .app.ore-hq .ch-name, .app.ore-hq .hdr-title, .app.ore-hq .dbtn { font-family: var(--font-mc-ui); }
+
+@media (max-width: 560px) {
+  .ore-hero-text .pf-title { font-size: calc(var(--pf-scale, 3) * 9px); }
+}

@@ -1,4 +1,5 @@
-/* Tiny 5x7 pixel font drawn on a canvas. Used for Minecraft / Ore UI headings. */
+/* Minecraft heading helper. Renders real text in the local Minecraft Ten font (assets/fonts).
+   The old 5x7 canvas font stays below as a fallback utility. */
 (function () {
   "use strict";
   var G = {
@@ -99,16 +100,10 @@
   function img(text, opts) {
     opts = opts || {};
     var scale = opts.scale || 2;
-    var str = String(text).toUpperCase();
-    var pad = 1;
-    var w = (Math.max(1, str.length * 6 - 1) + pad * 2) * scale;
-    var h = (7 + pad * 2) * scale;
+    var color = opts.color || "#ffffff";
     var cls = opts.cls ? " " + opts.cls : "";
-    return (
-      '<img class="pixfont' + cls + '" src="' + url(str, opts) + '" width="' + w + '" height="' + h +
-      '" alt="' + String(text).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }) +
-      '" draggable="false">'
-    );
+    var safe = String(text).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; });
+    return '<span class="pf-title' + cls + '" style="--pf-color:' + color + ';--pf-scale:' + scale + '">' + safe + "</span>";
   }
 
   window.PixelFont = { url: url, img: img };
