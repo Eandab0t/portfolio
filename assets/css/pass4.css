@@ -79,3 +79,9 @@
 .cv2-thumb[src=""], .modal-thumb[src=""], .ore-big-art[src=""] { display: none; }
 
 .avatar-initials { display:grid; place-items:center; color:#dbdee1; background:#41434a; font-weight:700; font-size:12px; }
+
+/* Cull off-screen chat paint; keep layout space for stable scrolling. */
+@supports (content-visibility: auto) {
+  .messages > .msg, .messages > .ore-msg { content-visibility: auto; contain-intrinsic-size: auto 180px; }
+}
+.text-sticker { min-height: 44px; overflow-wrap: anywhere; }

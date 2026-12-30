@@ -110,7 +110,7 @@
       '<div class="proj-name">' + esc(p.name) + "</div>" +
       '<div class="proj-tag">' + esc(p.tagline) + "</div>" +
       tagRow(p.tags),
-      '<img class="cv2-thumb' + (p.img ? " is-photo" : "") + '" src="' + projectThumb(p) + '" alt="">'
+      p.img ? '<img class="cv2-thumb is-photo" src="' + projectThumb(p) + '" alt="" loading="lazy" decoding="async">' : ""
     ) + actions([btn("Details", 'data-project="' + p.id + '"', "secondary")]);
   }
   function projectListHtml() {
@@ -189,14 +189,6 @@
         return '<button type="button" class="react" data-action="react" data-emoji="' + r[0] + '" aria-pressed="false"><span class="react-e">' + r[0] + '</span><span class="react-c">' + r[1] + "</span></button>";
       }).join("") + "</div>"
     );
-    var widget = '<div class="ore-widget">' +
-      '<div class="ore-widget-head">' + PF.img("EANHOST", { scale: 2, color: "#ffe08a" }) + '<span class="ore-live"><i></i>LIVE</span></div>' +
-      '<div class="ore-widget-body">' +
-      '<div class="rack" aria-hidden="true">' + ico("server", 64) + '<span class="rack-leds"><i></i><i></i><i></i></span></div>' +
-      '<div class="ore-widget-text">' + md("EanHost is live and in use at **eanhost.dpdns.org**. The hosting corner in block form: the panel, and **EanHost-Android**, which puts old tablets to work over adb.") + "</div>" +
-      "</div>" +
-      '<div class="ore-actions">' + '<a class="ore-btn ore-btn-primary" href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">Open EanHost \u2197</a>' + oreBtn("Details", 'data-project="' + p.id + '"', "") + oreBtn("Visit the Minecraft corner", 'data-goto="servers"', "") + "</div>" +
-      "</div>";
     return [mkMsg("bot", embed), mkMsg("bot", liveCard)];
   };
 

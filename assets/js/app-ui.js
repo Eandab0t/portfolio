@@ -156,7 +156,7 @@
       '<div class="modal-head">' + head + '<button type="button" class="modal-x" data-close-modal aria-label="Close">' + SVG.close + "</button></div>" +
       '<div class="modal-body">' +
       '<div class="modal-project-head">' +
-      '<img class="modal-thumb' + (p.img ? " is-photo" : "") + '" src="' + projectThumb(p) + '" alt="">' +
+      (p.img ? '<img class="modal-thumb is-photo" src="' + projectThumb(p) + '" alt="" decoding="async">' : "") +
       '<div><div class="modal-tagline">' + esc(p.tagline) + '</div><div class="modal-meta">' + esc(p.categoryLabel) + "</div></div>" +
       "</div>" +
       "<p>" + esc(p.description) + "</p>" +
@@ -225,6 +225,7 @@
   function renderHeader() {
     var g = curGuild(), c = curChannel();
     var app = $("#app");
+    if (g.theme === "ore") prepareOreTextures();
     app.dataset.theme = g.theme;
     app.classList.remove("ore-hq");
     var titleEl = $("#hdrTitle"), hashEl = $("#hdrHash");
@@ -282,14 +283,12 @@
       '<div class="modal-body">' +
       '<div class="dembed-fields modal-facts">' +
       '<div class="dfield"><div class="dfield-name">Theme</div><div class="dfield-val">Discord-style HQ \u00B7 Minecraft corner</div></div>' +
-      '<div class="dfield"><div class="dfield-name">Ore mode in HQ</div><div class="dfield-val">' + (state.oreHQ ? "On" : "Off") + "</div></div>" +
       '<div class="dfield"><div class="dfield-name">Data</div><div class="dfield-val">Kept in this browser only</div></div>' +
       "</div>" +
-      '<p class="modal-note">Ore mode puts pixel textures on the HQ walls, like <code>/ore</code>. Reset clears cameos, XP, linked bot accounts and saved settings on this browser.</p>' +
+      '<p class="modal-note">Discord and Minecraft have separate themes. Reset clears cameos, XP, linked bot accounts and saved settings on this browser.</p>' +
       "</div>" +
       '<div class="modal-foot">' +
       '<button type="button" class="dbtn dbtn-danger" data-ui="reset-data">Reset local data</button>' +
-      '<button type="button" class="dbtn dbtn-primary" data-ui="toggle-ore">' + (state.oreHQ ? "Turn ore mode off" : "Turn ore mode on") + "</button>" +
       '<button type="button" class="dbtn dbtn-secondary" data-close-modal>Close</button>' +
       "</div></div>";
     layer.hidden = false;
@@ -327,12 +326,26 @@
       }).join("") + "</div>";
   }
 
+  var renderedGuild = null;
   function renderAll() {
-    renderRail();
-    renderSidebar();
-    renderUserPanel();
+    if (renderedGuild !== state.guildId) {
+      renderRail();
+      renderSidebar();
+      renderUserPanel();
+      renderMembers();
+      renderedGuild = state.guildId;
+    } else {
+      // Update selection, not the entire navigation tree.
+      $("#channelList [data-goto]").forEach(function (el) {
+        var active = el.dataset.goto === state.channelId;
+        el.classList.toggle("active", active);
+        if (active) el.setAttribute("aria-current", "page");
+        else el.removeAttribute("aria-current");
+      });
+      var hunt = $("#rail .rail-hunt");
+      if (hunt) hunt.classList.toggle("active", state.channelId === "cameo-hunt");
+    }
     renderHeader();
-    renderMembers();
   }
 
   /* ---------- routing ---------- */
@@ -394,6 +407,7 @@
     var wasHidden = pop.hidden;
     hidePopovers();
     if (wasHidden) {
+      if (!pop.hasChildNodes() && (id === "emojiPop" || id === "stickerPop")) buildPopovers(id);
       pop.hidden = false;
       document.getElementById(btnId).setAttribute("aria-expanded", "true");
     }
@@ -518,12 +532,15 @@
   }
 
   /* ---------- static popovers ---------- */
-  function buildPopovers() {
+  function buildPopovers(id) {
+    if (id === "emojiPop") {
     var emojis = ["\u{1F600}", "\u{1F602}", "\u{1F60E}", "\u{1F914}", "\u{1F440}", "\u{1F525}", "\u2728", "\u{1F48E}", "\u26CF\uFE0F", "\u{1F9F1}", "\u{1F33F}", "\u26A1", "\u{1F3B2}", "\u{1F680}", "\u{1F916}", "\u{1F6E0}\uFE0F", "\u2764\uFE0F", "\u{1F389}"];
     $("#emojiPop").innerHTML = '<div class="pop-title">Emoji</div><div class="emoji-grid">' +
       emojis.map(function (e) { return '<button type="button" class="emoji-item" data-emoji="' + e + '" aria-label="Insert ' + e + '">' + e + "</button>"; }).join("") +
       '<button type="button" class="emoji-item emoji-secret" data-cameo="soundloom" aria-label="A pixel note">' + ico("note", 26) + "</button>" +
       "</div>";
+      return;
+    }
     var stickers = [
       { name: "tidy-sheet", bg: ["#f59e0b", "#7a4206"] },
       { name: "csvledger", bg: ["#22c55e", "#14532d"] },
@@ -532,7 +549,7 @@
     ];
     $("#stickerPop").innerHTML = '<div class="pop-title">Stickers</div><div class="sticker-grid">' +
       stickers.map(function (s) {
-        return '<button type="button" class="sticker" data-cameo="deskwell" aria-label="' + s.name + '"><img src="' + Pixel.thumb("grid", s.bg) + '" alt=""><span>' + s.name + "</span></button>";
+        return '<button type="button" class="sticker text-sticker" data-cameo="deskwell" aria-label="' + s.name + '"><span>' + s.name + "</span></button>";
       }).join("") + "</div>";
   }
 
@@ -721,17 +738,21 @@
   }
 
   /* ---------- boot ---------- */
-  function boot() {
-    // textures as CSS variables
+  var oreReady = false;
+  function prepareOreTextures() {
+    if (oreReady) return;
+    oreReady = true;
+    // Generate only when the Minecraft interface is opened.
     var rootStyle = document.documentElement.style;
     ["stone", "deepslate", "dirt", "grass", "moss", "planks"].forEach(function (k) {
       rootStyle.setProperty("--tex-" + k, 'url("' + Pixel.texture(k) + '")');
     });
+  }
+  function boot() {
     document.documentElement.style.setProperty("--img-owner", 'url("' + IMG.owner + '")');
 
     $("#signalBtn").innerHTML = '<img src="' + Pixel.icon("signal") + '" width="24" height="24" alt="" draggable="false">';
 
-    buildPopovers();
     bindEvents();
 
     if (window.innerWidth >= 1100) $("#app").classList.add("members-open");

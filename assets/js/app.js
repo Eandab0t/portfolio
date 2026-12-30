@@ -86,11 +86,8 @@
   var IMG = {
     owner: "assets/img/owner.webp",
     bot: Pixel.avatar(DATA.bot.avatar.seed, DATA.bot.avatar.palette),
-    guildHQ: Pixel.thumb("logo", ["#5865f2", "#3b43b5"]),
     guildOre: Pixel.thumb("creeper", ["#1f4a22", "#173a1a"]),
-    star: Pixel.thumb("star", ["#ffcf4a", "#b57a12"]),
-    heartThumb: Pixel.thumb("heart", ["#ff7a8a", "#8f2540"]),
-    serverOre: Pixel.thumb("server", ["#4a7bd6", "#1c2f66"]),
+    get star() { return Pixel.thumb("star", ["#ffcf4a", "#b57a12"]); },
   };
   var iconCache = {};
   function ico(name, size) {
@@ -108,6 +105,7 @@
     channelId: "welcome",
     logs: {},
     inited: {},
+    introCount: {},
     cameos: new Set(store.get("cameos", [])),
     oreHQ: !!store.get("ore", false),
     projectFilter: "all",
@@ -224,6 +222,7 @@
       state.logs[channelId] = [];
       var builder = CHANNELS[channelId];
       if (builder) builder().forEach(function (m) { state.logs[channelId].push(m); });
+      state.introCount[channelId] = state.logs[channelId].length;
     }
     return state.logs[channelId];
   }
@@ -238,8 +237,12 @@
     var log = ensureChannel(channelId);
     var full = Object.assign({ id: "m" + (++state.msgSeq), ts: timeFmt() }, msg);
     log.push(full);
+    // ponytail: retain the channel introduction and latest 200 interactions; add history pagination only if needed.
+    var intro = state.introCount[channelId] || 0;
+    var removed = log.length > intro + 200 ? log.splice(intro, 1)[0] : null;
     if (state.channelId === channelId) {
       var wrap = $("#messages");
+      if (removed) { var old = $('[data-msg-id="' + removed.id + '"]', wrap); if (old) old.remove(); }
       wrap.insertAdjacentHTML("beforeend", messageShell(full, curGuild()));
       hydrateWidgets(wrap.lastElementChild);
       scrollToBottom(true);
@@ -530,6 +533,7 @@
       ensureChannel(chId);
       closeAllSelects();
       state.logs[chId] = [];
+      state.introCount[chId] = 0;
       pending[chId] = 0;
       if (state.channelId === chId) { renderMessages(); updateTyping(); }
       reply(chId, "\u{1F9F9} Channel cleared.", { delay: 160, ephemeral: true });
