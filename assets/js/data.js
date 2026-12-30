@@ -498,3 +498,68 @@ window.PORTFOLIO = {
     ],
   },
 };
+
+/* Dedicated application servers. Channel IDs are globally unique for existing hash routes. */
+(function (d) {
+  var hq = d.guilds[0];
+  var packs = [
+    { id: "eanxp", name: "EanXP", initials: "XP", commands: ["profile", "leaderboard", "daily"], pages: [
+      ["eanxp-welcome", "welcome", "INFORMATION", "Experience, levels and daily rewards", ["profile", "leaderboard", "daily"]],
+      ["eanxp-general", "general", "EXPERIENCE", "Chat to earn 15–25 XP, once per 60 seconds.", []],
+      ["eanxp-profile", "profile", "EXPERIENCE", "View your level and progress.", ["profile"]],
+      ["eanxp-leaderboard", "leaderboard", "EXPERIENCE", "Rankings by total, text, voice or prestige.", ["leaderboard"]],
+      ["eanxp-daily", "daily-rewards", "EXPERIENCE", "Claim your daily reward.", ["daily"]]
+    ] },
+    { id: "verify", name: "Blurry's Verify Bot", initials: "BV", commands: ["bp-link", "bp-ping", "bp-config", "bp-update"], pages: [
+      ["verify-welcome", "welcome", "INFORMATION", "Supporter verification and account linking.", ["bp-ping"]],
+      ["verify-link", "account-linking", "VERIFICATION", "Link a fictional Minecraft profile.", ["bp-link"]],
+      ["verify-config", "configuration", "VERIFICATION", "Configure an example addon share code.", ["bp-config"]],
+      ["verify-updates", "updates", "ADMINISTRATION", "Owner-only panel preview; no real deployment occurs.", ["bp-update"]]
+    ] },
+    { id: "proxi", name: "ProxiChat", initials: "PC", img: "assets/img/proxichat.webp", commands: ["connect", "account", "token", "addon", "credits"], pages: [
+      ["proxi-welcome", "welcome", "INFORMATION", "Minecraft Bedrock proximity voice chat.", ["credits"]],
+      ["proxi-connect", "connect", "GETTING STARTED", "Connect your Minecraft account.", ["connect"]],
+      ["proxi-account", "account", "GETTING STARTED", "Manage your linked account.", ["account"]],
+      ["proxi-token", "world-token", "GETTING STARTED", "Authenticate an example world.", ["token"]],
+      ["proxi-addon", "addon", "VOICE", "Explore the addon, voice room and distance simulator.", ["addon"]]
+    ] }
+  ];
+  packs.forEach(function (p) {
+    d.guilds.splice(d.guilds.length - 1, 0, {
+      id: p.id, name: p.name, initials: p.initials, img: p.img, botName: p.name,
+      theme: "discord", home: p.pages[0][0], commands: ["help"].concat(p.commands),
+      channels: p.pages.map(function (a) { return { id: a[0], name: a[1], group: a[2], topic: a[3], commands: a[4], demo: true }; })
+    });
+  });
+  var botCommands = packs.reduce(function (all, p) { return all.concat(p.commands); }, []);
+  hq.commands = d.commands.filter(function (c) { return !botCommands.includes(c.name) && c.name !== "ore"; }).map(function (c) { return c.name; });
+  d.guilds.find(function (g) { return g.id === "blockyard"; }).commands = hq.commands;
+  d.commandsFor = function (guild) {
+    return d.commands.filter(function (c) { return guild.commands.includes(c.name); });
+  };
+  var extraProjects = [
+    { id: "fusion-studio", name: "Fusion Studio", tagline: "Modular music creation and audio processing.", description: "An independent music production ecosystem focused on creative workflows and performance.", img: "assets/img/fusionstudio.webp", repo: "FusionStudio", tags: ["Audio", "Desktop software"] },
+    { id: "ean-hub", name: "EAN-Hub", tagline: "Distributed device orchestration.", description: "Device enrollment, telemetry, jobs and application management across heterogeneous hardware.", repo: "EAN-Hub", tags: ["Go", "Kotlin", "Infrastructure"] },
+    { id: "pocketforge", name: "PocketForge", tagline: "Mobile development research.", description: "Reproducible runtime compatibility and performance experiments on mobile devices.", repo: "PocketForge", tags: ["iOS", "WASI", "Research"] },
+    { id: "proxichat", name: "ProxiChat", tagline: "Minecraft Bedrock proximity voice chat.", description: "Discord relay infrastructure, account linking and world authentication.", img: "assets/img/proxichat.webp", tags: ["Discord", "Minecraft", "Audio"], actions: [{ label: "Open ProxiChat server", channel: "proxi-welcome" }] }
+  ];
+  extraProjects.forEach(function (p) {
+    d.projects.unshift(Object.assign({ category: p.id === "proxichat" ? "discord" : p.id === "ean-hub" ? "hosting" : "apps", categoryLabel: "Featured project", accent: "#5865f2", links: p.repo ? [{label: "GitHub", url: "https://github.com/Eandab0t/" + p.repo}] : [] }, p));
+  });
+  var featured = ["fusion-studio", "ean-hub", "eanhost", "pocketforge", "proxichat"];
+  hq.channels = hq.channels.filter(function (c) { return c.id !== "hosting"; });
+  var at = hq.channels.findIndex(function (c) { return c.id === "projects"; });
+  hq.channels.splice.apply(hq.channels, [at, 0].concat(featured.map(function (id) {
+    var p = d.projects.find(function (x) { return x.id === id; });
+    return {id: id === "eanhost" ? "hosting" : id, name: id, group: "FEATURED PROJECTS", topic: p.tagline, project: id};
+  })));
+  var old = d.projects.find(function (p) { return p.id === "blurrys-java-pvp"; });
+  old.categoryLabel = "Minecraft contribution · Not addon owner";
+  old.tagline = "Contributed bot, website, database backend and the “Nah, I’d Win” shield.";
+  old.description = "Blurry owns the addon. Eandab0t developed the verification bot, website, database backend and the “Nah, I’d Win” shield.";
+  old.note = "Contributor showcase; the addon is not owned by Eandab0t.";
+  d.projects.find(function (p) { return p.id === "eanxp"; }).actions = [{label:"Open EanXP server",channel:"eanxp-welcome"}];
+  d.projects.find(function (p) { return p.id === "blurrys-verify-bot"; }).actions = [{label:"Open Verify Bot server",channel:"verify-welcome"}];
+  d.replies.playgroundIntro = "I help you navigate the portfolio. Each application has a dedicated server on the left.";
+  d.replies.helpIntro = "Commands available in this server.";
+})(window.PORTFOLIO);

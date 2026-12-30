@@ -100,7 +100,7 @@
     }
     return iconCache[key];
   }
-  function projectThumb(p) { return p.img || Pixel.thumb(p.thumb.icon, p.thumb.bg); }
+  function projectThumb(p) { return p.img || ""; }
 
   /* ---------- state ---------- */
   var state = {
@@ -158,7 +158,7 @@
     }).join("") + "</div>";
   }
   function cmdListHtml() {
-    return '<div class="cmd-list">' + DATA.commands.map(function (c) {
+    return '<div class="cmd-list">' + DATA.commandsFor(curGuild()).map(function (c) {
       return '<div class="cmd-row"><code class="cmd-name">/' + esc(c.name) + (c.args ? " " + esc(c.args) : "") + '</code><span class="cmd-desc">' + esc(c.description) + "</span></div>";
     }).join("") + "</div>";
   }
@@ -183,9 +183,9 @@
         '<span class="ore-msg-time">' + esc(msg.ts) + "</span></div>" +
         '<div class="ore-msg-body">' + msg.html + "</div></article>";
     }
-    var name = isUser ? DATA.owner.name : DATA.bot.name;
+    var name = isUser ? "Guest" : (guild.botName || DATA.bot.name);
     return '<article class="msg ' + (isUser ? "from-user" : "from-bot") + '" data-msg-id="' + msg.id + '" data-msg-author="' + esc(name) + '">' +
-      '<img class="avatar avatar-40" src="' + (isUser ? IMG.owner : IMG.bot) + '" alt="" draggable="false">' +
+      '<img class="avatar avatar-40" src="' + (isUser ? IMG.owner : guild.img || IMG.bot) + '" alt="" draggable="false">' +
       '<div class="msg-body"><div class="msg-head">' +
       '<span class="msg-author">' + esc(name) + "</span>" +
       (isUser ? "" : '<span class="bot-tag" title="Bot">' + SVG.bot + "BOT</span>") +
@@ -285,7 +285,7 @@
         '<span class="ore-msg-time">is typing\u2026</span></div>';
     } else {
       t.innerHTML = '<img class="avatar avatar-24" src="' + IMG.bot + '" alt=""><span class="typing-text"><strong>' +
-        esc(DATA.bot.name) + '</strong> is typing<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span>';
+        esc(curGuild().botName || DATA.bot.name) + '</strong> is typing<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span>';
     }
     t.hidden = false;
   }
@@ -300,7 +300,7 @@
         : '<div class="msg-text">' + body + "</div>";
     }
     var msg = { kind: "bot", html: html, ephemeral: !!opts.ephemeral };
-    var delay = opts.delay == null ? 380 + Math.random() * 340 : opts.delay;
+    var delay = Math.max(900, opts.delay || 0) + Math.random() * 750;
     pending[channelId] = (pending[channelId] || 0) + 1;
     if (state.channelId === channelId) updateTyping();
     setTimeout(function () {
@@ -442,6 +442,7 @@
     var name = cmd.name;
     var chId = ch;
 
+    if (!DATA.commandsFor(channelById(ch).guild).some(function (c) { return c.name === name; })) { reply(ch, "This command belongs to a different application. Choose its server in the rail."); return; }
     if (window.Bots && Bots.has(name)) { Bots.run(name, args, ch); return; }
 
     if (name === "help") { reply(chId, null, { html: helpHtml(theme) }); return; }
@@ -561,7 +562,7 @@
         return;
       }
     }
-    genericReply(t, channelId);
+    if (channelById(channelId).guild.id === "hq" || themeOfChannel(channelId) === "ore") genericReply(t, channelId);
   }
 
   function sendMessage() {
@@ -578,7 +579,7 @@
       ? '<div class="ore-panel ore-user-panel"><div class="ore-text">' + md(text) + "</div></div>"
       : '<div class="msg-text">' + md(text) + "</div>";
     pushMessage(ch, { kind: "user", html: html });
-    if (window.Bots) Bots.onUserMessage(text, ch);
+    if (window.Bots && state.guildId === "eanxp" && text.charAt(0) !== "/") Bots.onUserMessage(text, ch);
     handleUserText(text, ch);
   }
 

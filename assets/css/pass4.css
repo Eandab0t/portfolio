@@ -71,3 +71,9 @@
 @media (max-width: 560px) {
   .ore-hero-text .pf-title { font-size: calc(var(--pf-scale, 3) * 9px); }
 }
+
+/* Text-only identities for projects with no real artwork. */
+.rail-initials { font-weight: 700; font-size: 15px; color: #dbdee1; }
+.rail-btn:has(.rail-initials) { background: #313338; }
+.rail-btn.active:has(.rail-initials) { background: #5865f2; }
+.cv2-thumb[src=""], .modal-thumb[src=""], .ore-big-art[src=""] { display: none; }

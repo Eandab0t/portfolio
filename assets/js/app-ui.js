@@ -180,8 +180,8 @@
     var found = state.cameos.size, total = DATA.cameos.length;
     var html = DATA.guilds.map(function (g) {
       var active = g.id === state.guildId;
-      var icon = g.icon === "creeper" ? IMG.guildOre : IMG.guildHQ;
-      return '<button type="button" class="rail-btn' + (active ? " active" : "") + '" data-guild="' + g.id + '" aria-label="' + esc(g.name) + '" title="' + esc(g.name) + '"' + (active ? ' aria-current="true"' : "") + '><img src="' + icon + '" alt=""></button>';
+      var icon = g.img || (g.icon === "creeper" ? IMG.guildOre : g.initials ? "" : IMG.owner);
+      return '<button type="button" class="rail-btn' + (active ? " active" : "") + '" data-guild="' + g.id + '" aria-label="' + esc(g.name) + '" title="' + esc(g.name) + '"' + (active ? ' aria-current="true"' : "") + ">" + (icon ? '<img src="' + icon + '" alt="">' : '<span class="rail-initials">' + esc(g.initials) + "</span>") + "</button>";
     }).join("");
     html += '<span class="rail-sep" aria-hidden="true"></span>';
     html += '<button type="button" class="rail-btn rail-hunt' + (state.channelId === "cameo-hunt" ? " active" : "") + (found >= total ? " complete" : "") +
@@ -226,7 +226,7 @@
     var g = curGuild(), c = curChannel();
     var app = $("#app");
     app.dataset.theme = g.theme;
-    app.classList.toggle("ore-hq", g.id === "hq" && state.oreHQ);
+    app.classList.remove("ore-hq");
     var titleEl = $("#hdrTitle"), hashEl = $("#hdrHash");
     if (g.theme === "ore") {
       hashEl.hidden = true;
@@ -253,7 +253,7 @@
       '<div class="mem-group"><span>Bots</span><span class="mem-count">1</span></div>' +
       '<div class="member member-static">' +
       '<span class="mem-avatar"><img class="avatar avatar-32" src="' + IMG.bot + '" alt=""><span class="status-dot online"></span></span>' +
-      '<span class="mem-info"><span class="mem-name bot">' + esc(DATA.bot.name) + "</span>" + '<span class="mem-bot">' + SVG.bot + "BOT</span></span>" +
+      '<span class="mem-info"><span class="mem-name bot">' + esc(curGuild().botName || DATA.bot.name) + "</span>" + '<span class="mem-bot">' + SVG.bot + "BOT</span></span>" +
       "</div>" +
       '<div class="mem-foot">Everything here runs in your browser. No trackers, no outside calls.</div>';
   }
@@ -357,6 +357,7 @@
     if (!found) return;
     state.guildId = found.guild.id;
     state.channelId = found.channel.id;
+    found.guild.lastChannel = channelId;
     ensureChannel(channelId);
     hidePopovers();
     hideSlash();
@@ -421,7 +422,7 @@
     var pop = $("#slashPop");
     if (value.charAt(0) !== "/" || /\s/.test(value)) { hideSlash(); return; }
     var q = value.slice(1).toLowerCase();
-    slashItems = DATA.commands.filter(function (c) { return c.name.indexOf(q) === 0; });
+    slashItems = DATA.commandsFor(curGuild()).filter(function (c) { return c.name.indexOf(q) === 0; });
     if (!slashItems.length) { hideSlash(); return; }
     if (slashIndex >= slashItems.length) slashIndex = 0;
     pop.innerHTML = '<div class="slash-head">Commands</div>' + slashItems.map(function (c, i) {
@@ -459,7 +460,7 @@
         if (!q || hay.indexOf(q) !== -1) out.push({ type: "channel", title: "#" + c.name, desc: g.name + (c.topic ? " \u00B7 " + c.topic : ""), go: c.id });
       });
     });
-    DATA.commands.forEach(function (c) {
+    DATA.commandsFor(curGuild()).forEach(function (c) {
       var hay = (c.name + " " + c.description).toLowerCase();
       if (q && hay.indexOf(q) !== -1) out.push({ type: "command", title: "/" + c.name + (c.args ? " " + c.args : ""), desc: c.description, cmd: c.name });
     });
@@ -635,7 +636,7 @@
       if (gotoEl) { go(gotoEl.dataset.goto); return; }
 
       var guildEl = t.closest("[data-guild]");
-      if (guildEl) { var g = guildById(guildEl.dataset.guild); if (g) go(g.home); return; }
+      if (guildEl) { var g = guildById(guildEl.dataset.guild); if (g) go(g.lastChannel || g.home); return; }
 
       var projEl = t.closest("[data-project]");
       if (projEl) { openProjectModal(projEl.dataset.project); return; }

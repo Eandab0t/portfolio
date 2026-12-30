@@ -197,7 +197,7 @@
       "</div>" +
       '<div class="ore-actions">' + '<a class="ore-btn ore-btn-primary" href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">Open EanHost \u2197</a>' + oreBtn("Details", 'data-project="' + p.id + '"', "") + oreBtn("Visit the Minecraft corner", 'data-goto="servers"', "") + "</div>" +
       "</div>";
-    return [mkMsg("bot", embed), mkMsg("bot", liveCard), mkMsg("bot", widget)];
+    return [mkMsg("bot", embed), mkMsg("bot", liveCard)];
   };
 
   CHANNELS["bot-playground"] = function () {
@@ -207,7 +207,7 @@
         '<div class="msg-text">' + md(DATA.replies.playgroundIntro) + "</div>",
         '<img class="cv2-thumb" src="' + IMG.bot + '" alt="">'
       ) + cv2div() +
-      '<div class="cmd-quick">' + ["help", "profile", "daily", "token", "roll", "ping", "ore"].map(function (n) {
+      '<div class="cmd-quick">' + ["help", "projects", "about", "ping"].map(function (n) {
         return btn("/" + n, 'data-quickcmd="' + n + '"', n === "help" ? "primary" : "secondary");
       }).join("") + "</div>" +
       '<div class="cv2-note">Buttons run the command for you. You can also type your own text.</div>'
@@ -217,7 +217,7 @@
       '<div class="dembed-desc">' + esc(DATA.replies.helpIntro) + "</div>" + cmdListHtml() +
       '<div class="dembed-footer">' + esc(DATA.bot.name) + " \u00B7 local replies, no servers involved</div>" +
       "</div>";
-    return [mkMsg("bot", intro), mkMsg("bot", embed)];
+    return [mkMsg("bot", intro), mkMsg("bot", cv2("#5865f2", sec("<strong>Application servers</strong>") + actions(DATA.guilds.filter(function (g) { return g.botName; }).map(function (g) { return btn(esc(g.name), 'data-goto="' + g.home + '"', "secondary"); })))), mkMsg("bot", embed)];
   };
 
   function cameoTrackerHtml() {
@@ -289,7 +289,7 @@
     );
 
     var mining = orePanel("NOW MINING",
-      '<div class="ore-text"><p>New addons and experiments are in the works. Check back later. ProxiChat is in beta 1.0.37; try it in <button type="button" class="link-btn ore-link" data-quickcmd="addon">/addon</button>.</p></div>' +
+      '<div class="ore-text"><p>New addons and experiments are in the works. Check back later. ProxiChat is in beta 1.0.37; try it in <button type="button" class="link-btn ore-link" data-goto="proxi-addon">ProxiChat</button>.</p></div>' +
       '<div class="ore-vein">' +
       ico("grass", 36) + ico("pickaxe", 40) +
       '<button type="button" class="pix-btn" data-cameo="proxichat" aria-label="A shiny block">' + ico("ore", 48) + "</button>" +
@@ -311,7 +311,7 @@
       "</div>" +
       '<div class="ore-actions">' +
       oreBtn("Open Patreon portal \u2192", 'data-goto="patreon"', "primary") +
-      oreBtn("Try /bp-update", 'data-quickcmd="bp-update"', "") +
+      oreBtn("Verify Bot server", 'data-goto="verify-updates"', "") +
       oreBtn("Details", 'data-project="' + p.id + '"', "") +
       "</div>",
       { cls: "ore-project", right: '<span class="ore-chip">JAVA EDITION</span>' }
@@ -367,6 +367,18 @@
     return [mkMsg("bot", panel)];
   };
 
+    DATA.guilds.forEach(function (g) {
+      g.channels.forEach(function (c) {
+        if (c.demo) CHANNELS[c.id] = function () {
+          var controls = (c.commands || []).map(function (n) { return btn("/" + n, 'data-quickcmd="' + n + '"', "secondary"); });
+          return [mkMsg("bot", cv2("#5865f2", sec('<div class="cv2-h1">' + esc(g.name) + '</div><div class="msg-text">' + esc(c.topic) + '</div>') + (controls.length ? actions(controls) : "") + '<div class="cv2-note">Local sandbox · no real accounts, voice connection or deployments.</div>'))];
+        };
+        if (c.project && !CHANNELS[c.id]) CHANNELS[c.id] = function () {
+          var p = project(c.project);
+          return [mkMsg("bot", cv2(p.accent, projectCardHtml(p) + cv2div() + sec('<div class="msg-text">' + esc(p.description) + '</div>') + actions((p.actions || []).map(function (a) { return btn(esc(a.label), 'data-goto="' + esc(a.channel) + '"', "primary"); }).concat((p.links || []).map(function (l) { return '<a class="dbtn dbtn-secondary" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>'; })))))];
+        };
+      });
+    });
     return { CHANNELS: CHANNELS, projectListHtml: projectListHtml, cameoTrackerHtml: cameoTrackerHtml };
   };
 })();
