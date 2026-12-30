@@ -207,7 +207,7 @@
       return '<div class="ch-group"><div class="ch-label">' + esc(grp.name) + "</div>" +
         grp.items.map(function (c) {
           var active = c.id === state.channelId;
-          var mark = g.theme === "ore" && c.icon ? ico(c.icon, 18) : SVG.hash;
+          var mark = c.voice ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>' : g.theme === "ore" && c.icon ? ico(c.icon, 18) : SVG.hash;
           return '<button type="button" class="ch' + (active ? " active" : "") + '" data-goto="' + c.id + '"' + (active ? ' aria-current="page"' : "") + ">" + mark + '<span class="ch-name">' + esc(c.name) + "</span></button>";
         }).join("") + "</div>";
     }).join("");
@@ -252,10 +252,10 @@
       "</button>" +
       '<div class="mem-group"><span>Bots</span><span class="mem-count">1</span></div>' +
       '<div class="member member-static">' +
-      '<span class="mem-avatar"><img class="avatar avatar-32" src="' + IMG.bot + '" alt=""><span class="status-dot online"></span></span>' +
+      '<span class="mem-avatar">' + botAvatar(curGuild(), 32) + '<span class="status-dot online"></span></span>' +
       '<span class="mem-info"><span class="mem-name bot">' + esc(curGuild().botName || DATA.bot.name) + "</span>" + '<span class="mem-bot">' + SVG.bot + "BOT</span></span>" +
       "</div>" +
-      '<div class="mem-foot">Everything here runs in your browser. No trackers, no outside calls.</div>';
+      '<div class="mem-group"><span>Visitor</span><span class="mem-count">1</span></div><div class="member member-static"><span class="avatar avatar-32 avatar-initials">G</span><span class="mem-name">Guest</span></div>' + '<div class="mem-foot">Everything here runs in your browser. No trackers, no outside calls.</div>';
   }
 
   /* ---------- sidebar user panel (Discord-style) ---------- */
@@ -265,8 +265,8 @@
     if (!el) return;
     el.hidden = curGuild().theme === "ore";
     el.innerHTML =
-      '<div class="user-me"><span class="up-avatar"><img class="avatar avatar-32" src="' + IMG.owner + '" alt=""><span class="status-dot online"></span></span>' +
-      '<span class="up-info"><span class="up-name">' + esc(DATA.owner.name) + '</span><span class="up-sub">Online</span></span></div>' +
+      '<div class="user-me"><span class="up-avatar"><span class="avatar avatar-32 avatar-initials">G</span><span class="status-dot online"></span></span>' +
+      '<span class="up-info"><span class="up-name">' + "Guest" + '</span><span class="up-sub">Online</span></span></div>' +
       '<div class="up-btns">' +
       '<button type="button" class="user-btn' + (voiceMuted ? " off" : "") + '" data-user-btn="mic" aria-pressed="' + voiceMuted + '" title="' + (voiceMuted ? "Unmute microphone" : "Mute microphone") + '" aria-label="Mute microphone">' + SVG.mic + "</button>" +
       '<button type="button" class="user-btn' + (voiceDeaf ? " off" : "") + '" data-user-btn="deaf" aria-pressed="' + voiceDeaf + '" title="' + (voiceDeaf ? "Undeafen" : "Deafen") + '" aria-label="Deafen">' + SVG.headphones + "</button>" +

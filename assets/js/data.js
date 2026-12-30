@@ -528,9 +528,10 @@ window.PORTFOLIO = {
     d.guilds.splice(d.guilds.length - 1, 0, {
       id: p.id, name: p.name, initials: p.initials, img: p.img, botName: p.name,
       theme: "discord", home: p.pages[0][0], commands: ["help"].concat(p.commands),
-      channels: p.pages.map(function (a) { return { id: a[0], name: a[1], group: a[2], topic: a[3], commands: a[4], demo: true }; })
+      channels: p.pages.map(function (a) { return { id: a[0], name: a[1], group: a[2], topic: a[3], commands: a[4], demo: true }; }).concat([{ id: p.id + "-commands", name: "commands", group: "INFORMATION", topic: "Commands for this application.", commands: p.commands, demo: true }])
     });
   });
+  d.guilds.find(function (g) { return g.id === "proxi"; }).channels.push({id:"proxi-voice", name:"Proximity voice", group:"VOICE CHANNELS", topic:"Local voice-room preview; no microphone connection.", demo:true, voice:true});
   var botCommands = packs.reduce(function (all, p) { return all.concat(p.commands); }, []);
   hq.commands = d.commands.filter(function (c) { return !botCommands.includes(c.name) && c.name !== "ore"; }).map(function (c) { return c.name; });
   d.guilds.find(function (g) { return g.id === "blockyard"; }).commands = hq.commands;

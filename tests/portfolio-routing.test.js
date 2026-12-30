@@ -17,3 +17,6 @@ for(const [id,command] of [["eanxp","profile"],["verify","bp-link"],["proxi","to
 }
 assert(d.projects.find(p=>p.id==="blurrys-java-pvp").description.includes("Blurry owns the addon"));
 console.log("Portfolio route and command checks passed");
+
+assert(d.guilds.find(g=>g.id==="proxi").channels.some(c=>c.voice));
+for(const g of d.guilds.filter(g=>g.botName)) assert(g.channels.some(c=>c.name==="commands"));

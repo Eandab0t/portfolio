@@ -77,3 +77,5 @@
 .rail-btn:has(.rail-initials) { background: #313338; }
 .rail-btn.active:has(.rail-initials) { background: #5865f2; }
 .cv2-thumb[src=""], .modal-thumb[src=""], .ore-big-art[src=""] { display: none; }
+
+.avatar-initials { display:grid; place-items:center; color:#dbdee1; background:#41434a; font-weight:700; font-size:12px; }

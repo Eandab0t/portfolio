@@ -171,6 +171,11 @@
   }
 
   /* ---------- message shells ---------- */
+  function botAvatar(guild, size) {
+    var cls = "avatar avatar-" + size;
+    if (guild.initials && !guild.img) return '<span class="' + cls + ' avatar-initials">' + esc(guild.initials) + '</span>';
+    return '<img class="' + cls + '" src="' + (guild.img || IMG.bot) + '" alt="">';
+  }
   function messageShell(msg, guild) {
     var isUser = msg.kind === "user";
     if (guild.theme === "ore") {
@@ -185,7 +190,7 @@
     }
     var name = isUser ? "Guest" : (guild.botName || DATA.bot.name);
     return '<article class="msg ' + (isUser ? "from-user" : "from-bot") + '" data-msg-id="' + msg.id + '" data-msg-author="' + esc(name) + '">' +
-      '<img class="avatar avatar-40" src="' + (isUser ? IMG.owner : guild.img || IMG.bot) + '" alt="" draggable="false">' +
+      (isUser ? '<span class="avatar avatar-40 avatar-initials">G</span>' : botAvatar(guild, 40)) +
       '<div class="msg-body"><div class="msg-head">' +
       '<span class="msg-author">' + esc(name) + "</span>" +
       (isUser ? "" : '<span class="bot-tag" title="Bot">' + SVG.bot + "BOT</span>") +
@@ -284,7 +289,7 @@
         '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
         '<span class="ore-msg-time">is typing\u2026</span></div>';
     } else {
-      t.innerHTML = '<img class="avatar avatar-24" src="' + IMG.bot + '" alt=""><span class="typing-text"><strong>' +
+      t.innerHTML = botAvatar(curGuild(), 24) + '<span class="typing-text"><strong>' +
         esc(curGuild().botName || DATA.bot.name) + '</strong> is typing<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span>';
     }
     t.hidden = false;

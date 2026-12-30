@@ -238,7 +238,9 @@
         onOk: function (v) { save(v, true); },
       });
     }
+    var demoOwner = false;
     function cmdBpUpdate(theme, ch) {
+      if (!demoOwner) { send(ch, theme, {accent:"#ed4245", title:"Missing permissions", desc:"The update panel is restricted to the owner. You are browsing as Guest.", list:[{label:"Preview as owner (sandbox)",act:"demo-owner",style:"secondary"}], footer:"Local role simulation; no real permissions are changed"}); return; }
       var b = bvbS();
       var hist = b.history && b.history.length
         ? b.history.map(function (h) { return "- `" + esc(h.at) + "` " + esc(h.outcome) + " `" + esc(h.sha) + "`"; }).join("\n")
@@ -253,6 +255,7 @@
           { label: "Reload cogs", act: "bvb-reload", style: "secondary" },
           { label: "Rollback", act: "bvb-rollback", style: "secondary" },
           { label: "Restart", act: "bvb-restart", style: "danger" },
+          { label: "Return to guest", act: "demo-guest", style: "secondary" },
         ],
         footer: "Blurry's Verify Bot \u00B7 local demo \u00B7 nothing is fetched or restarted",
       });
@@ -291,10 +294,10 @@
       var p = pxcS();
       if (!p.tag) { send(ch, theme, { accent: "#ed4245", title: "Authenticate your world", desc: md(PXC_NOACC), footer: "ProxiChat \u00B7 local demo" }); return; }
       if (p.world) {
-        send(ch, theme, { accent: "#23a55a", title: "This world token is active", desc: "Your Minecraft world is already authenticated with ProxiChat. Expires in 5 minutes.", footer: "ProxiChat \u00B7 local demo" });
+        send(ch, theme, { accent: "#23a55a", title: "This world token is active", desc: "Your simulated Minecraft world is already authenticated with ProxiChat.", footer: "ProxiChat \u00B7 local demo" });
         return;
       }
-      if (!p.code) { p.code = genCode(); saveP(p); }
+      if (!p.code || Date.now() >= (p.codeUntil || 0)) { p.code = genCode(); p.codeUntil = Date.now() + 300000; saveP(p); }
       send(ch, theme, {
         accent: "#a870ff", title: "Authenticate your world",
         desc: "<strong>1. Copy this code</strong><br><code class=\"pxc-code\">" + p.code + "</code><br><strong>2. Run this command in Minecraft</strong><br><code>/proxichat:token " + p.code + "</code>",
@@ -312,6 +315,7 @@
       function preview(tag) {
         var q = pxcS();
         q.pending = tag;
+        q.pendingUntil = Date.now() + 60000;
         saveP(q);
         send(ch, theme, {
           accent: "#a870ff", title: "Confirm your Minecraft account",
@@ -448,6 +452,8 @@
 
     /* ---------- actions (button clicks in chat) ---------- */
     var ACTS = {
+      "demo-owner": function (theme, ch) { demoOwner = true; cmdBpUpdate(theme, ch); },
+      "demo-guest": function (theme, ch) { demoOwner = false; cmdBpUpdate(theme, ch); },
       xplb: function (theme, ch, arg) { cmdLeaderboard(theme, ch, arg); },
       daily: function (theme, ch) { cmdDaily(theme, ch); },
       "bvb-confirm": function (theme, ch) {
@@ -514,7 +520,7 @@
       "pxc-token": function (theme, ch) { pxcTokenPanel(theme, ch); },
       "pxc-confirm": function (theme, ch) {
         var p = pxcS();
-        if (!p.pending) { send(ch, theme, { accent: "#ed4245", title: "Connect Minecraft account", desc: "No profile is waiting for confirmation. Run <code>/connect</code> again.", footer: "ProxiChat \u00B7 local demo" }); return; }
+        if (!p.pending || Date.now() >= (p.pendingUntil || 0)) { p.pending = null; saveP(p); send(ch, theme, { accent: "#ed4245", title: "Connect Minecraft account", desc: "No profile is waiting for confirmation. Run <code>/connect</code> again.", footer: "ProxiChat \u00B7 local demo" }); return; }
         p.tag = p.pending; p.pending = null; p.world = false; p.code = null;
         saveP(p);
         send(ch, theme, {
@@ -535,13 +541,15 @@
         var p = pxcS();
         if (!p.tag) { send(ch, theme, { accent: "#ed4245", title: "Authenticate your world", desc: md(PXC_NOACC), footer: "ProxiChat \u00B7 local demo" }); return; }
         p.code = genCode();
+        p.codeUntil = Date.now() + 300000;
         saveP(p);
         pxcTokenPanel(theme, ch);
       },
       "pxc-auth": function (theme, ch) {
         var p = pxcS();
         if (!p.tag) { send(ch, theme, { accent: "#ed4245", title: "Authenticate your world", desc: md(PXC_NOACC), footer: "ProxiChat \u00B7 local demo" }); return; }
-        p.world = true; p.code = null;
+        if (!p.code || Date.now() >= (p.codeUntil || 0)) { send(ch, theme, { accent:"#ed4245", title:"World code expired", desc:"Run /token to generate a new code.", footer:"ProxiChat · local demo" }); return; }
+        p.world = true; p.code = null; p.codeUntil = 0;
         saveP(p);
         send(ch, theme, {
           accent: "#23a55a", title: "World verified",
@@ -577,6 +585,8 @@
       if (!fn) return;
       e.preventDefault();
       var ch = H.state.channelId;
+      if (/^(bvb-(update|reload|rollback|restart(?:-yes)?)|demo-(owner|guest))$/.test(t.dataset.bot) && H.state.guildId !== "verify") return;
+      if (/^bvb-(update|reload|rollback|restart(?:-yes)?)$/.test(t.dataset.bot) && !demoOwner) { cmdBpUpdate(H.themeOfChannel(ch), ch); return; }
       fn(H.themeOfChannel(ch), ch, t.dataset.arg || "");
     });
 

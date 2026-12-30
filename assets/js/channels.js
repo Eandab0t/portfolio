@@ -371,6 +371,7 @@
       g.channels.forEach(function (c) {
         if (c.demo) CHANNELS[c.id] = function () {
           var controls = (c.commands || []).map(function (n) { return btn("/" + n, 'data-quickcmd="' + n + '"', "secondary"); });
+          if (c.voice) controls.push(btn("Open voice room preview", 'data-bot="pxc-room"', "primary"), btn("Distance simulator", 'data-bot="pxc-demo"', "secondary"));
           return [mkMsg("bot", cv2("#5865f2", sec('<div class="cv2-h1">' + esc(g.name) + '</div><div class="msg-text">' + esc(c.topic) + '</div>') + (controls.length ? actions(controls) : "") + '<div class="cv2-note">Local sandbox · no real accounts, voice connection or deployments.</div>'))];
         };
         if (c.project && !CHANNELS[c.id]) CHANNELS[c.id] = function () {
