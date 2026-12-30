@@ -42,8 +42,9 @@
     function openModal(html, onReady) {
       var layer = document.getElementById("modalLayer");
       layer.innerHTML = html;
-      layer.hidden = false;
-      layer.classList.add("open");
+      var heading = layer.querySelector(".modal-title");
+      if (heading) { heading.id = "modalTitle"; layer.querySelector('[role="dialog"]').setAttribute("aria-labelledby", "modalTitle"); }
+      activateModal(layer);
       if (onReady) onReady(layer);
       setTimeout(function () { var f = layer.querySelector(".bot-input, .modal-x"); if (f) f.focus(); }, 40);
     }
@@ -52,8 +53,8 @@
         '<div class="modal-head"><h2 class="modal-title">' + esc(o.title) + '</h2><button type="button" class="modal-x" data-close-modal aria-label="Close">&times;</button></div>' +
         '<div class="modal-body"><form class="bot-form" novalidate>' +
         '<label class="bot-label" for="botField">' + esc(o.label) + "</label>" +
-        '<input class="bot-input" id="botField" type="text" maxlength="' + (o.maxlength || 64) + '" placeholder="' + esc(o.placeholder || "") + '" value="' + esc(o.initial || "") + '" autocomplete="off" spellcheck="false">' +
-        '<div class="bot-err" id="botErr" hidden></div>' +
+        '<input class="bot-input" id="botField" aria-describedby="botErr" type="text" maxlength="' + (o.maxlength || 64) + '" placeholder="' + esc(o.placeholder || "") + '" value="' + esc(o.initial || "") + '" autocomplete="off" spellcheck="false">' +
+        '<div class="bot-err" id="botErr" role="alert" hidden></div>' +
         '<div class="bot-form-btns"><button type="button" class="dbtn dbtn-secondary" data-close-modal>Cancel</button><button type="submit" class="dbtn dbtn-primary">Submit</button></div>' +
         "</form></div></div>", function (layer) {
           var form = layer.querySelector("form"), input = layer.querySelector("#botField"), err = layer.querySelector("#botErr");
@@ -61,7 +62,7 @@
             e.preventDefault();
             var v = input.value.trim();
             var msg = v ? (o.validate ? o.validate(v) : "") : o.errEmpty;
-            if (msg) { err.textContent = msg; err.hidden = false; input.focus(); return; }
+            if (msg) { err.textContent = msg; err.hidden = false; input.setAttribute("aria-invalid","true"); input.focus(); return; }
             closeIt();
             o.onOk(v);
           });

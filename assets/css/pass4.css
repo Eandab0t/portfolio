@@ -85,3 +85,22 @@
   .messages > .msg, .messages > .ore-msg { content-visibility: auto; contain-intrinsic-size: auto 180px; }
 }
 .text-sticker { min-height: 44px; overflow-wrap: anywhere; }
+
+/* Vercel interface audit: native links, input zoom, finite motion, visible focus. */
+html { color-scheme: dark; }
+.rail-btn, .ch { text-decoration: none; }
+.rail-btn img.is-photo { image-rendering: auto; }
+button, .rail-btn, .ch { touch-action: manipulation; }
+#input:focus-visible, #searchInput:focus-visible { outline: 2px solid #00a8fc; outline-offset: 2px; }
+.hdr-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: block; }
+#searchInput, .bot-input { font-size: 16px; }
+.mc-cloud, .mc-block, .ore-live i, .rack-leds i { animation: none; }
+@media (pointer: coarse) {
+  .ch { min-height: 44px; }
+  .comp-btn { min-height: 44px; min-width: 44px; }
+  .msg-tools { position: static; display: flex !important; width: max-content; margin: 6px 0; }
+  .msg { flex-wrap: wrap; }
+  .msg .msg-body { flex: 1 1 calc(100% - 62px); min-width: 0; }
+  .msg-tool { min-width: 44px; min-height: 44px; }
+}
+.composer-area { padding-bottom: max(10px, env(safe-area-inset-bottom)); }

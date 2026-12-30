@@ -17,7 +17,7 @@ window.PORTFOLIO = {
     headline: "Hey, I'm Eandab0t \u{1F44B}",
     roles: ["Discord bots", "Minecraft addons", "Hosting", "Web apps", "Small tools"],
     intro:
-      "I build bots, addons, panels and small tools that mostly stay out of your way. This site is a tiny Discord server that runs itself \u2014 no login, no backend, no tracking.",
+      "I build bots, addons, panels and small tools that mostly stay out of your way. This is an independent interactive portfolio with chat-style navigation \u2014 no login, no backend, no tracking.",
     aboutShort:
       "I build Discord bots, Minecraft addons and infrastructure, hosting panels, web apps and small tools.",
     focus: [
@@ -123,7 +123,7 @@ window.PORTFOLIO = {
   ],
 
   /* Main projects shown in #projects.
-     img: real logo/art copied into assets/img (optional; pixel thumb is the fallback).
+     img: existing project artwork in assets/img (optional; no generated fallback).
      facts: optional [[name, value]] pairs shown in the details modal.
      links: optional [{ label, url }] -> rendered as buttons in the details modal. */
   projects: [
@@ -469,7 +469,6 @@ window.PORTFOLIO = {
     { name: "ping", args: "", description: "Check the local reply time" },
     { name: "roll", args: "[sides]", description: "Roll a dice" },
     { name: "8ball", args: "<question>", description: "Ask the magic 8-ball" },
-    { name: "ore", args: "", description: "Toggle pixel ore mode in this server" },
     { name: "clear", args: "", description: "Clear this channel" },
   ],
 
@@ -533,7 +532,7 @@ window.PORTFOLIO = {
   });
   d.guilds.find(function (g) { return g.id === "proxi"; }).channels.push({id:"proxi-voice", name:"Proximity voice", group:"VOICE CHANNELS", topic:"Local voice-room preview; no microphone connection.", demo:true, voice:true});
   var botCommands = packs.reduce(function (all, p) { return all.concat(p.commands); }, []);
-  hq.commands = d.commands.filter(function (c) { return !botCommands.includes(c.name) && c.name !== "ore"; }).map(function (c) { return c.name; });
+  hq.commands = d.commands.filter(function (c) { return !botCommands.includes(c.name); }).map(function (c) { return c.name; });
   d.guilds.find(function (g) { return g.id === "blockyard"; }).commands = hq.commands;
   d.commandsFor = function (guild) {
     return d.commands.filter(function (c) { return guild.commands.includes(c.name); });

@@ -20,7 +20,7 @@
         '<div class="cv2-h1">' + esc(DATA.owner.headline) + "</div>" +
         '<div class="cv2-lead">' + DATA.owner.roles.map(esc).join(" \u00B7 ") + "</div>" +
         '<div class="msg-text">' + md(DATA.owner.intro) + "</div>",
-        '<img class="cv2-thumb" src="' + IMG.owner + '" alt="">'
+        '<img class="cv2-thumb" width="80" height="80" src="' + IMG.owner + '" alt="" fetchpriority="high">'
       ) + cv2div() +
       sec('<div class="msg-text">' + md("**Try it:** click a button, pick from a menu, or type `/help` in the box below.") + "</div>") +
       actions([
@@ -110,7 +110,7 @@
       '<div class="proj-name">' + esc(p.name) + "</div>" +
       '<div class="proj-tag">' + esc(p.tagline) + "</div>" +
       tagRow(p.tags),
-      p.img ? '<img class="cv2-thumb is-photo" src="' + projectThumb(p) + '" alt="" loading="lazy" decoding="async">' : ""
+      p.img ? '<img class="cv2-thumb is-photo" width="80" height="80" src="' + projectThumb(p) + '" alt="" loading="lazy" decoding="async">' : ""
     ) + actions([btn("Details", 'data-project="' + p.id + '"', "secondary")]);
   }
   function projectListHtml() {

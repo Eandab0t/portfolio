@@ -107,7 +107,6 @@
     inited: {},
     introCount: {},
     cameos: new Set(store.get("cameos", [])),
-    oreHQ: !!store.get("ore", false),
     projectFilter: "all",
     replyIndex: 0,
     msgSeq: 0,
@@ -515,17 +514,6 @@
       if (!args) { reply(chId, "\u{1F3B1} Ask me a question: `/8ball will it work?`"); return; }
       var answers = DATA.replies.eightball;
       reply(chId, "\u{1F3B1} **" + esc(args) + "**\n" + answers[Math.floor(Math.random() * answers.length)]);
-      return;
-    }
-
-    if (name === "ore") {
-      if (theme === "ore") { reply(chId, "This corner already lives in ore mode. Try `/ore` in Eandab0t HQ."); return; }
-      state.oreHQ = !state.oreHQ;
-      store.set("ore", state.oreHQ);
-      renderHeader();
-      reply(chId, state.oreHQ
-        ? "Ore mode **on**. \u{1F9F1} Pixel textures are now in the walls of HQ. Type `/ore` again to switch back."
-        : "Ore mode **off**. Back to clean Discord grey.");
       return;
     }
 
