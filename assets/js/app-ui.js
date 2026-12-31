@@ -353,7 +353,7 @@
       renderedGuild = state.guildId;
     } else {
       // Update selection, not the entire navigation tree.
-      $("#channelList [data-goto]").forEach(function (el) {
+      $$("#channelList [data-goto]").forEach(function (el) {
         var active = el.dataset.goto === state.channelId;
         el.classList.toggle("active", active);
         if (active) el.setAttribute("aria-current", "page");
@@ -788,3 +788,4 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+
