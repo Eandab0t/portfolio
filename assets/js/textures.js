@@ -114,7 +114,9 @@
   }
 
   /* ---------- icon(name) ---------- */
+  var iconUrls = Object.create(null);
   function icon(name) {
+    if (iconUrls[name]) return iconUrls[name];
     var art = ART[name];
     if (!art) return "";
     var cell = 8; // 8 device px per art pixel
@@ -130,7 +132,7 @@
         ctx.fillRect(x * cell, y * cell, cell, cell);
       }
     });
-    return c.toDataURL("image/png");
+    return (iconUrls[name] = c.toDataURL("image/png"));
   }
 
   /* ---------- avatar(seed, palette) : symmetric 8x8 pixel face ---------- */
@@ -159,8 +161,11 @@
   }
 
   /* ---------- thumb(iconName, [c1, c2]) : 12x12 tile with icon ---------- */
+  var thumbUrls = new Map();
   function thumb(iconName, bg) {
     bg = bg || ["#5865f2", "#3b43b5"];
+    var key = JSON.stringify([iconName, bg]);
+    if (thumbUrls.has(key)) return thumbUrls.get(key);
     var art = ART[iconName];
     var n = 12, cell = 8;
     var c = makeCanvas(n * cell, n * cell);
@@ -196,7 +201,9 @@
         }
       });
     }
-    return c.toDataURL("image/png");
+    var url = c.toDataURL("image/png");
+    thumbUrls.set(key, url);
+    return url;
   }
 
   /* ---------- texture(kind) : 16x16 logical tile, 128x128 png ---------- */

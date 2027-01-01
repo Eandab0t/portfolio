@@ -4,7 +4,7 @@ Personal portfolio for **Eandab0t**. It is mainly a small Discord server, with a
 
 - Live site: https://eandab0t.github.io/portfolio/
 - Plain HTML, CSS and JavaScript. No frameworks, no build step, no external fonts, no CDNs, no analytics, no API calls.
-- All interaction runs in the browser. The cameo counter and ore mode are saved in `localStorage`.
+- All interaction runs in the browser. The cameo counter and local bot state are saved in `localStorage`.
 
 ## Edit the content
 
@@ -29,9 +29,8 @@ Useful fields on a project:
 
 - `links`: `[{ "label": "GitHub", "url": "https://github.com/..." }]` - shows link buttons in the details modal.
 - `actions`: `[{ "label": "Open Patreon portal", "channel": "patreon" }]` - jumps to another channel.
-- `img`: path to a real logo or cover in `assets/img/` (for example `"assets/img/blurry.webp"`). Used on cards, details, Ore panels and cameo cards instead of the pixel thumb.
+- `img`: path to a real logo or cover in `assets/img/` (for example `"assets/img/blurry.webp"`). Used on cards, details, Ore panels and cameo cards ; projects without art remain text-only.
 - `facts`: `[["Latest preview", "2.1.0-pre3"]]` - extra rows in the details modal.
-- `thumb`: `{ "icon": "sword", "bg": ["#f0a43a", "#a85a1f"] }` - pixel thumbnail fallback. Icons live in `assets/js/textures.js` (`ART`).
 
 Cameos also accept `img`, `links` and `media` (a list of `{ "src", "alt" }` cover images, used by Deskwell tools).
 
@@ -95,3 +94,13 @@ assets/js/app-ui.js     select menus, modal, shell, routing, events
 assets/js/textures.js   pixel icons, avatars, thumbnails, tile textures
 assets/js/pixelfont.js  small 5x7 pixel font for headings
 ```
+
+## Interface and asset audit
+
+Applied selected [Vercel Web Interface Guidelines](https://vercel.com/design/guidelines): native hash links, keyboard navigation and modal focus containment, visible focus, 16px mobile inputs, touch targets, finite decoration motion, reserved image space, deferred scripts and lazy nonessential artwork. Browser CI is pinned to Ubuntu 24.04; visual results are required before release. No new runtime dependencies.
+
+Use existing project-owner artwork in assets/img (including the four Deskwell covers). Public visibility alone is not permission to redistribute third-party artwork. The local font directory includes an OFL notice; verify original font provenance before release. Do not import Discord gg sans, game textures, or brand marks without appropriate permission. See [Discord branding](https://discord.com/branding) and [Minecraft usage guidelines](https://www.minecraft.net/en-us/usage-guidelines). Existing visual inspiration is not proof of trademark compliance; a distinctive Ean-owned visual identity is recommended before publication. This is an unofficial portfolio, not affiliated with Discord, Mojang or Microsoft.
+
+## Recruiter overview
+
+The default HQ welcome route is a concise professional profile with featured project links, skills and experience, contact, and a separate interactive area. Existing hash routes remain compatible. Case studies distinguish documented work, public evidence, local demos, private source and release limitations. No new runtime dependencies or external assets.

@@ -17,7 +17,7 @@ window.PORTFOLIO = {
     headline: "Hey, I'm Eandab0t \u{1F44B}",
     roles: ["Discord bots", "Minecraft addons", "Hosting", "Web apps", "Small tools"],
     intro:
-      "I build bots, addons, panels and small tools that mostly stay out of your way. This site is a tiny Discord server that runs itself \u2014 no login, no backend, no tracking.",
+      "I build bots, addons, panels and small tools that mostly stay out of your way. This is an independent interactive portfolio with chat-style navigation \u2014 no login, no backend, no tracking.",
     aboutShort:
       "I build Discord bots, Minecraft addons and infrastructure, hosting panels, web apps and small tools.",
     focus: [
@@ -123,7 +123,7 @@ window.PORTFOLIO = {
   ],
 
   /* Main projects shown in #projects.
-     img: real logo/art copied into assets/img (optional; pixel thumb is the fallback).
+     img: existing project artwork in assets/img (optional; no generated fallback).
      facts: optional [[name, value]] pairs shown in the details modal.
      links: optional [{ label, url }] -> rendered as buttons in the details modal. */
   projects: [
@@ -469,7 +469,6 @@ window.PORTFOLIO = {
     { name: "ping", args: "", description: "Check the local reply time" },
     { name: "roll", args: "[sides]", description: "Roll a dice" },
     { name: "8ball", args: "<question>", description: "Ask the magic 8-ball" },
-    { name: "ore", args: "", description: "Toggle pixel ore mode in this server" },
     { name: "clear", args: "", description: "Clear this channel" },
   ],
 
@@ -498,3 +497,186 @@ window.PORTFOLIO = {
     ],
   },
 };
+
+/* Dedicated application servers. Channel IDs are globally unique for existing hash routes. */
+(function (d) {
+  var hq = d.guilds[0];
+  var packs = [
+    { id: "eanxp", name: "EanXP", initials: "XP", commands: ["profile", "leaderboard", "daily"], pages: [
+      ["eanxp-welcome", "welcome", "INFORMATION", "Experience, levels and daily rewards", ["profile", "leaderboard", "daily"]],
+      ["eanxp-general", "general", "EXPERIENCE", "Chat to earn 15–25 XP, once per 60 seconds.", []],
+      ["eanxp-profile", "profile", "EXPERIENCE", "View your level and progress.", ["profile"]],
+      ["eanxp-leaderboard", "leaderboard", "EXPERIENCE", "Rankings by total, text, voice or prestige.", ["leaderboard"]],
+      ["eanxp-daily", "daily-rewards", "EXPERIENCE", "Claim your daily reward.", ["daily"]]
+    ] },
+    { id: "verify", name: "Blurry's Verify Bot", initials: "BV", commands: ["bp-link", "bp-ping", "bp-config", "bp-update"], pages: [
+      ["verify-welcome", "welcome", "INFORMATION", "Supporter verification and account linking.", ["bp-ping"]],
+      ["verify-link", "account-linking", "VERIFICATION", "Link a fictional Minecraft profile.", ["bp-link"]],
+      ["verify-config", "configuration", "VERIFICATION", "Configure an example addon share code.", ["bp-config"]],
+      ["verify-updates", "updates", "ADMINISTRATION", "Owner-only panel preview; no real deployment occurs.", ["bp-update"]]
+    ] },
+    { id: "proxi", name: "ProxiChat", initials: "PC", img: "assets/img/proxichat.webp", commands: ["connect", "account", "token", "addon", "credits"], pages: [
+      ["proxi-welcome", "welcome", "INFORMATION", "Minecraft Bedrock proximity voice chat.", ["credits"]],
+      ["proxi-connect", "connect", "GETTING STARTED", "Connect your Minecraft account.", ["connect"]],
+      ["proxi-account", "account", "GETTING STARTED", "Manage your linked account.", ["account"]],
+      ["proxi-token", "world-token", "GETTING STARTED", "Authenticate an example world.", ["token"]],
+      ["proxi-addon", "addon", "VOICE", "Explore the addon, voice room and distance simulator.", ["addon"]]
+    ] }
+  ];
+  packs.forEach(function (p) {
+    d.guilds.splice(d.guilds.length - 1, 0, {
+      id: p.id, name: p.name, initials: p.initials, img: p.img, botName: p.name,
+      theme: "discord", home: p.pages[0][0], commands: ["help"].concat(p.commands),
+      channels: p.pages.map(function (a) { return { id: a[0], name: a[1], group: a[2], topic: a[3], commands: a[4], demo: true }; }).concat([{ id: p.id + "-commands", name: "commands", group: "INFORMATION", topic: "Commands for this application.", commands: p.commands, demo: true }])
+    });
+  });
+  d.guilds.find(function (g) { return g.id === "proxi"; }).channels.push({id:"proxi-voice", name:"Proximity voice", group:"VOICE CHANNELS", topic:"Local voice-room preview; no microphone connection.", demo:true, voice:true});
+  var botCommands = packs.reduce(function (all, p) { return all.concat(p.commands); }, []);
+  hq.commands = d.commands.filter(function (c) { return !botCommands.includes(c.name); }).map(function (c) { return c.name; });
+  d.guilds.find(function (g) { return g.id === "blockyard"; }).commands = hq.commands;
+  d.commandsFor = function (guild) {
+    return d.commands.filter(function (c) { return guild.commands.includes(c.name); });
+  };
+  var extraProjects = [
+    { id: "fusion-studio", name: "Fusion Studio", tagline: "Modular music creation and audio processing.", description: "An independent music production ecosystem focused on creative workflows and performance.", img: "assets/img/fusionstudio.webp", repo: "FusionStudio", tags: ["Audio", "Desktop software"] },
+    { id: "ean-hub", name: "EAN-Hub", tagline: "Distributed device orchestration.", description: "Device enrollment, telemetry, jobs and application management across heterogeneous hardware.", repo: "EAN-Hub", tags: ["Go", "Kotlin", "Infrastructure"] },
+    { id: "pocketforge", name: "PocketForge", tagline: "Mobile development research.", description: "Reproducible runtime compatibility and performance experiments on mobile devices.", repo: "PocketForge", tags: ["iOS", "WASI", "Research"] },
+    { id: "proxichat", name: "ProxiChat", tagline: "Minecraft Bedrock proximity voice chat.", description: "Discord relay infrastructure, account linking and world authentication.", img: "assets/img/proxichat.webp", tags: ["Discord", "Minecraft", "Audio"], actions: [{ label: "Open ProxiChat server", channel: "proxi-welcome" }] }
+  ];
+  extraProjects.forEach(function (p) {
+    d.projects.unshift(Object.assign({ category: p.id === "proxichat" ? "discord" : p.id === "ean-hub" ? "hosting" : "apps", categoryLabel: "Featured project", accent: "#5865f2", links: p.repo ? [{label: "GitHub", url: "https://github.com/Eandab0t/" + p.repo}] : [] }, p));
+  });
+  var featured = ["fusion-studio", "ean-hub", "eanhost", "pocketforge", "proxichat"];
+  hq.channels = hq.channels.filter(function (c) { return c.id !== "hosting"; });
+  var at = hq.channels.findIndex(function (c) { return c.id === "projects"; });
+  hq.channels.splice.apply(hq.channels, [at, 0].concat(featured.map(function (id) {
+    var p = d.projects.find(function (x) { return x.id === id; });
+    return {id: id === "eanhost" ? "hosting" : id, name: id, group: "FEATURED PROJECTS", topic: p.tagline, project: id};
+  })));
+  var old = d.projects.find(function (p) { return p.id === "blurrys-java-pvp"; });
+  old.categoryLabel = "Minecraft contribution · Not addon owner";
+  old.tagline = "Contributed bot, website, database backend and the “Nah, I’d Win” shield.";
+  old.description = "Blurry owns the addon. Eandab0t developed the verification bot, website, database backend and the “Nah, I’d Win” shield.";
+  old.note = "Contributor showcase; the addon is not owned by Eandab0t.";
+  d.projects.find(function (p) { return p.id === "eanxp"; }).actions = [{label:"Open EanXP server",channel:"eanxp-welcome"}];
+  d.projects.find(function (p) { return p.id === "blurrys-verify-bot"; }).actions = [{label:"Open Verify Bot server",channel:"verify-welcome"}];
+  d.replies.playgroundIntro = "I help you navigate the portfolio. Each application has a dedicated server on the left.";
+  d.replies.helpIntro = "Commands available in this server.";
+})(window.PORTFOLIO);
+
+/* Repository evidence refresh, 2026-12-31. Public links are checked against the
+   owner's visible repository inventory; private work is described at a high level. */
+(function (d) {
+  var get = function (id) { return d.projects.find(function (p) { return p.id === id; }); };
+  var update = function (id, fields) { Object.assign(get(id), fields); };
+  Object.assign(d.owner, {
+    role: "Independent developer",
+    roles: ["Software engineering", "Infrastructure", "Developer tools", "Technical research"],
+    aboutShort: "I build local-first software, Discord applications, hosting tools and device-management systems, and investigate mobile and embedded computing.",
+    focus: ["Software engineering", "Linux & infrastructure", "Networking & automation", "Audio software", "Technical research"],
+    languages: "Python · JavaScript / TypeScript · C / C++ (WASI research) · Go (architecture research)",
+    now: "Current work includes Fusion Studio, EanHost-Android, ProxiChat and mobile development research."
+  });
+  update("fusion-studio", {
+    tagline: "Offline Linux timeline editor for DJ mixes and mashups.",
+    description: "A native Linux editor for multitrack audio arrangements, beat synchronization, loops, transitions and local export. The repository documents Debian 13 amd64 support and an Alpha 12 candidate; it is not a stable production release.",
+    tags: ["Python", "Linux", "Audio", "GPL-3.0-only", "Alpha"],
+    facts: [["Platform","Debian 13 · amd64"],["Stage","Alpha 12 candidate"],["Evidence","Public source and status documentation"]],
+    links: [{label:"Public source",url:"https://github.com/Eandab0t/FusionStudio"},{label:"Alpha status",url:"https://github.com/Eandab0t/FusionStudio/blob/main/docs/STATUS.md"}],
+    note: "Physical-device latency, battery endurance and some optional integrations remain unverified."
+  });
+  update("pocketforge", {
+    name: "Mobile Development Research",
+    tagline: "Evidence-led iOS terminal and runtime compatibility research.",
+    description: "Formerly PocketForge. Reproducible experiments on an iPhone using a-Shell, Python, NumPy, Node.js, C/C++ WASI and local Git. Three baseline runs and two workload pilots are documented; automated Node worker-thread checks remain inconclusive.",
+    tags: ["Python", "iOS", "WASI", "Benchmarking"],
+    facts: [["Evidence","3 baseline runs · 2 workload pilots"],["Pilot checks","18/18 stages per pilot"],["Limit","One device; no general language-speed ranking"]],
+    links: [{label:"Public research repository",url:"https://github.com/Eandab0t/iOS-Terminal-Research"},{label:"Compatibility matrix",url:"https://github.com/Eandab0t/iOS-Terminal-Research/blob/main/research/COMPATIBILITY.md"}],
+    note:"Controlled performance, memory, energy, thermal and cross-device studies remain open."
+  });
+  update("ean-hub", {
+    tagline: "Architecture research for heterogeneous device orchestration.",
+    description: "A proposed unified control plane for a mixed Linux and Android fleet. Phase 0 documents controller/agent architecture, device enrollment, telemetry, scheduling and trust boundaries. The reviewed default branch is architecture documentation, not evidence of a deployed implementation.",
+    tags: ["Systems design", "Go (planned)", "Infrastructure", "Phase 0"],
+    facts: [["Stage","Architecture foundation"],["Source","Private"],["Related implementation","EanHost-Android"]],
+    links: [{label:"Related public Android fleet tooling",url:"https://github.com/Eandab0t/EanHost-Android"}],
+    note:"Private development project; production rollout is not verified."
+  });
+  update("eanhost", {
+    tagline:"Hosting infrastructure and Android fleet management.",
+    description:"EanHost-Android provides a Linux-hosted control panel for Android/Termux workers over ADB, durable task execution, bot supervision and an optional persistent TCP fast path with ADB fallback. The hosting service is a separate project built around Pelican.",
+    tags:["Python","Linux","ADB","Android","MIT"],
+    facts:[["Public project","EanHost-Android"],["Documented release","v1.0.0-beta.1"],["Control plane","Python standard library"],["Hosting availability","Not independently checked"]],
+    note:"The hosting URL is retained as a project link; availability and current user counts have not been independently verified."
+  });
+  update("proxichat", {
+    description:"A Minecraft Bedrock addon calculates distance-dependent volume. A Discord audio relay receives gain information, mixes nearby players' audio and returns it through private voice channels. Source is private; the portfolio offers a local demonstration.",
+    tags:["JavaScript","Discord","Real-time audio","Networking"],
+    facts:[["Architecture","Bedrock addon + Discord relay"],["Source","Private"],["Demo","Local account and voice interaction preview"]],
+    links:[{label:"Public addon listing",url:"https://www.curseforge.com/minecraft-bedrock/addons/proxichat"}],
+    note:"Current guild count and live availability have not been independently verified."
+  });
+  update("eanxp", {note:"Private source; use the dedicated EanXP demo server. The repository documents Python, SQLite and buffered XP writes."});
+  update("blurrys-verify-bot", {
+    description:"Discord verification and whitelist tooling for Minecraft Bedrock accounts, with account confirmation, SQLite-backed state, configurable roles and staff workflows. Part of the Blurry's Java PvP access ecosystem.",
+    tags:["Python","Discord","SQLite","Verification"],
+    note:"Private source; the dedicated Verify Bot server demonstrates selected workflows locally."
+  });
+  update("blurrys-java-pvp", {
+    facts:[["Role","Contributor, not addon owner"],["Contributions","Verification bot, portal, database backend, shield"],["Portal stack","React · TypeScript · Vercel · Firebase"]],
+    note:"The addon belongs to Blurry; portal and verification code are private. Preview release details are illustrative snapshots."
+  });
+  update("cubixa-studio", {facts:[["Status","Historical project; repository not found in current inventory"]],note:"Historical project description retained; current repository and development status could not be verified."});
+  update("webtimize", {
+    description:"Three independent tools: Compressor prepares static assets (minification, compression sidecars and fingerprinting); Live is a Chrome/Firefox extension for supported-page cleanup; Inspector audits performance, accessibility, SEO and security from a local browser.",
+    facts:[["Suite","Compressor · Live · Inspector"],["Distribution","GitHub release artifacts; registry/store publication not assumed"],["Scope","Local-first developer tooling"]]
+  });
+  d.moreRepos = d.moreRepos.filter(function (p) { return p.name !== "PocketForge"; });
+  d.moreRepos.push(
+    {name:"Soundloom",note:"Local music-library management and metadata tools",url:"https://github.com/Eandab0t/Soundloom"},
+    {name:"SignalSort",note:"Evidence-based file classification, batch rename preview and undo",url:"https://github.com/Eandab0t/SignalSort"}
+  );
+  var hub = d.guilds.find(function(g){return g.id==="hq";});
+  var research = hub.channels.find(function(c){return c.id==="pocketforge";});
+  if(research) {research.name="mobile-research";research.topic=get("pocketforge").tagline;}
+  hub.channels.forEach(function(c){if(c.project) {var p=get(c.project);if(p)c.topic=p.tagline;}});
+  // Keep the original channel IDs so previously shared links still work.
+  d.owner.headline = "Building software and connected systems.";
+  d.owner.intro = "I'm Eandab0t, an independent developer focused on practical software, Linux infrastructure, automation and technical research. I learn by building, testing and documenting real projects.";
+  d.owner.professional = {
+    skills: [
+      ["Software engineering","Python, JavaScript and TypeScript; desktop and web tools, Git and automated tests."],
+      ["Infrastructure & networking","Linux, Android/ADB, durable jobs, process supervision and real-time relay systems."],
+      ["Research & optimization","Reproducible runtime experiments, performance measurement, C/C++ WASI and web optimization."],
+      ["Data & integration","SQLite, account linking, backend integrations and access-control workflows."]
+    ],
+    selected: ["fusion-studio","eanhost","proxichat","pocketforge"],
+    cases: {
+      "fusion-studio": {stage:"Public · alpha candidate",problem:"Create DJ mixes and mashups locally on Linux.",approach:"Multitrack arrangement, beat synchronization, loop editing and local export.",evidence:"Public source, Alpha 12 status and documented test limitations."},
+      "eanhost": {stage:"Public · Android beta",problem:"Reuse old Android hardware for supervised workloads.",approach:"Linux control plane, ADB workers, durable jobs, process supervision and an optional TCP fast path with fallback.",evidence:"Public Android repository documents the v1.0.0-beta.1 release."},
+      "proxichat": {stage:"Private · local demo",problem:"Make Discord voice audible according to in-game Minecraft distance.",approach:"Bedrock gain calculation and a Discord relay that mixes audio for nearby players.",evidence:"Public addon listing and an interactive local simulation; production usage not verified."},
+      "pocketforge": {stage:"Public · research",problem:"Determine what software-development workloads a phone can actually run.",approach:"Pinned workloads, repeated trials, matching checksums and explicit failure reporting.",evidence:"Three baseline runs, two 18-stage pilots and a public compatibility matrix."},
+      "ean-hub": {stage:"Private · Phase 0",problem:"Unify heterogeneous Linux and Android device management.",approach:"Documented controller/agent design, enrollment, scheduling, telemetry and trust boundaries.",evidence:"Architecture documentation reviewed; deployed implementation not established."},
+      "webtimize": {stage:"Public · tool suite",problem:"Improve static website delivery and make site audits actionable.",approach:"Independent compressor, browser extension and local inspection tool.",evidence:"Three public repositories with documentation and release distribution instructions."},
+      "blurrys-java-pvp": {stage:"Contributor · private code",problem:"Support account verification and access to a creator's addon previews.",approach:"Verification bot, website, database backend and one shield contribution.",evidence:"Contributor attribution; the addon belongs to Blurry."}
+    }
+  };
+  hub.channels.forEach(function(c){
+    if(c.id==="welcome"){c.name="start-here";c.topic="Professional overview and selected work";c.group="PORTFOLIO";}
+    if(c.id==="about"){c.name="about-me";c.group="PORTFOLIO";}
+    if(c.id==="contact"){c.group="PORTFOLIO";}
+    if(c.id==="projects"){c.group="MORE WORK";c.name="all-projects";}
+    if(c.group==="PLAYGROUND"){c.group="EXPLORE";}
+  });
+  hub.channels.splice(2,0,{id:"skills",name:"skills-and-experience",group:"PORTFOLIO",topic:"Technical skills with project evidence"});
+  var firstShowcase=hub.channels.findIndex(function(c){return c.id==="projects";});
+  hub.channels.splice(firstShowcase,0,
+    {id:"webtimize",name:"webtimize",group:"FEATURED PROJECTS",topic:get("webtimize").tagline,project:"webtimize"},
+    {id:"contributions",name:"contributions",group:"MORE WORK",topic:"Contributor work and attribution",project:"blurrys-java-pvp"});
+  d.welcomeJumps.splice(2,0,{value:"skills",label:"Skills & experience",emoji:"\u{1F6E0}",description:"Technical strengths and evidence"});
+  var fusion = d.cameos.find(function(c){return c.id==="fusionstudio";});
+  fusion.description=get("fusion-studio").description;
+  var proxi=d.cameos.find(function(c){return c.id==="proxichat";});
+  proxi.description=get("proxichat").description;
+  proxi.tags=["Cameo","Minecraft","Voice","Local demo"];
+})(window.PORTFOLIO);

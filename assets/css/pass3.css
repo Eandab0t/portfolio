@@ -139,8 +139,8 @@
 }
 .ore-hero-banner .pix-btn { position: relative; z-index: 1; }
 
-@keyframes cloud-drift { from { margin-left: -14px; } to { margin-left: 14px; } }
-@keyframes block-bob { from { margin-bottom: 0; } to { margin-bottom: 6px; } }
+@keyframes cloud-drift { from { translate: -14px 0; } to { translate: 14px 0; } }
+@keyframes block-bob { from { translate: 0 0; } to { translate: 0 -6px; } }
 
 /* ---------- live chip (EanHost) ---------- */
 .ore-live {

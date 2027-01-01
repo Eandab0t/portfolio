@@ -69,11 +69,24 @@
       openSelect = api;
       wrap.classList.add("open");
       btn.setAttribute("aria-expanded", "true");
+      var first = menu.querySelector('[aria-selected="true"]') || menu.firstElementChild;
+      if (first) first.focus();
     }
 
+    btn.addEventListener("keydown", function (e) { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!isOpen) open(); } });
     btn.addEventListener("click", function (e) {
       e.stopPropagation();
       if (isOpen) close(); else open();
+    });
+    menu.addEventListener("keydown", function (e) {
+      var options = Array.from(menu.querySelectorAll(".dselect-opt"));
+      var index = options.indexOf(document.activeElement);
+      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); btn.focus(); }
+      else if (["ArrowDown","ArrowUp","Home","End"].includes(e.key) && options.length) {
+        e.preventDefault();
+        var next = e.key === "Home" ? 0 : e.key === "End" ? options.length-1 : (index + (e.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+        options[next].focus();
+      } else if (e.key === "Tab") { close(); btn.focus(); }
     });
     menu.addEventListener("click", function (e) {
       e.stopPropagation();
@@ -83,6 +96,7 @@
       value = v;
       renderButton();
       close();
+      btn.focus();
       if (cfg.onChange) cfg.onChange(v);
     });
     wrap.appendChild(btn);
@@ -132,8 +146,15 @@
     layer.classList.remove("open");
     layer.hidden = true;
     layer.innerHTML = "";
-    if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
+    $("#app").inert = false;
+    if (lastFocus && lastFocus.isConnected && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
     lastFocus = null;
+  }
+  function activateModal(layer) {
+    if (!lastFocus) lastFocus = document.activeElement;
+    $("#app").inert = true;
+    layer.hidden = false;
+    layer.classList.add("open");
   }
   function openProjectModal(id) {
     var p = project(id);
@@ -150,13 +171,13 @@
     });
     footBtns.push(btn("Close", "data-close-modal", "primary"));
     var head = ore
-      ? PF.img(p.name, { scale: 2, color: "#ffe08a" })
+      ? '<h2 id="modalTitle" class="modal-title">' + PF.img(p.name, { scale: 2, color: "#ffe08a" }) + '</h2>'
       : '<h2 class="modal-title" id="modalTitle">' + esc(p.name) + "</h2>";
     layer.innerHTML = '<div class="modal' + (ore ? " ore-modal" : "") + '" role="dialog" aria-modal="true" aria-labelledby="modalTitle">' +
       '<div class="modal-head">' + head + '<button type="button" class="modal-x" data-close-modal aria-label="Close">' + SVG.close + "</button></div>" +
       '<div class="modal-body">' +
       '<div class="modal-project-head">' +
-      '<img class="modal-thumb' + (p.img ? " is-photo" : "") + '" src="' + projectThumb(p) + '" alt="">' +
+      (p.img ? '<img class="modal-thumb is-photo" src="' + projectThumb(p) + '" alt="" decoding="async">' : "") +
       '<div><div class="modal-tagline">' + esc(p.tagline) + '</div><div class="modal-meta">' + esc(p.categoryLabel) + "</div></div>" +
       "</div>" +
       "<p>" + esc(p.description) + "</p>" +
@@ -169,9 +190,7 @@
       "</div>" +
       '<div class="modal-foot">' + footBtns.join("") + "</div>" +
       "</div>";
-    layer.hidden = false;
-    lastFocus = document.activeElement;
-    layer.classList.add("open");
+    activateModal(layer);
     setTimeout(function () { var b = $(".modal-x", layer); if (b) b.focus(); }, 30);
   }
 
@@ -180,8 +199,8 @@
     var found = state.cameos.size, total = DATA.cameos.length;
     var html = DATA.guilds.map(function (g) {
       var active = g.id === state.guildId;
-      var icon = g.icon === "creeper" ? IMG.guildOre : IMG.guildHQ;
-      return '<button type="button" class="rail-btn' + (active ? " active" : "") + '" data-guild="' + g.id + '" aria-label="' + esc(g.name) + '" title="' + esc(g.name) + '"' + (active ? ' aria-current="true"' : "") + '><img src="' + icon + '" alt=""></button>';
+      var icon = g.img || (g.icon === "creeper" ? IMG.guildOre : g.initials ? "" : IMG.owner);
+      return '<a href="#/' + g.id + '/' + (g.lastChannel || g.home) + '" class="rail-btn' + (active ? " active" : "") + '" data-guild="' + g.id + '" aria-label="' + esc(g.name) + '" title="' + esc(g.name) + '"' + (active ? ' aria-current="true"' : "") + ">" + (icon ? '<img src="' + icon + '" alt="">' : '<span class="rail-initials">' + esc(g.initials) + "</span>") + "</a>";
     }).join("");
     html += '<span class="rail-sep" aria-hidden="true"></span>';
     html += '<button type="button" class="rail-btn rail-hunt' + (state.channelId === "cameo-hunt" ? " active" : "") + (found >= total ? " complete" : "") +
@@ -207,8 +226,8 @@
       return '<div class="ch-group"><div class="ch-label">' + esc(grp.name) + "</div>" +
         grp.items.map(function (c) {
           var active = c.id === state.channelId;
-          var mark = g.theme === "ore" && c.icon ? ico(c.icon, 18) : SVG.hash;
-          return '<button type="button" class="ch' + (active ? " active" : "") + '" data-goto="' + c.id + '"' + (active ? ' aria-current="page"' : "") + ">" + mark + '<span class="ch-name">' + esc(c.name) + "</span></button>";
+          var mark = c.voice ? '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>' : g.theme === "ore" && c.icon ? ico(c.icon, 18) : SVG.hash;
+          return '<a href="#/' + g.id + '/' + c.id + '" class="ch' + (active ? " active" : "") + '" data-goto="' + c.id + '"' + (active ? ' aria-current="page"' : "") + ">" + mark + '<span class="ch-name">' + esc(c.name) + "</span></a>";
         }).join("") + "</div>";
     }).join("");
   }
@@ -225,8 +244,9 @@
   function renderHeader() {
     var g = curGuild(), c = curChannel();
     var app = $("#app");
+    if (g.theme === "ore") prepareOreTextures();
     app.dataset.theme = g.theme;
-    app.classList.toggle("ore-hq", g.id === "hq" && state.oreHQ);
+    app.classList.remove("ore-hq");
     var titleEl = $("#hdrTitle"), hashEl = $("#hdrHash");
     if (g.theme === "ore") {
       hashEl.hidden = true;
@@ -252,10 +272,10 @@
       "</button>" +
       '<div class="mem-group"><span>Bots</span><span class="mem-count">1</span></div>' +
       '<div class="member member-static">' +
-      '<span class="mem-avatar"><img class="avatar avatar-32" src="' + IMG.bot + '" alt=""><span class="status-dot online"></span></span>' +
-      '<span class="mem-info"><span class="mem-name bot">' + esc(DATA.bot.name) + "</span>" + '<span class="mem-bot">' + SVG.bot + "BOT</span></span>" +
+      '<span class="mem-avatar">' + botAvatar(curGuild(), 32) + '<span class="status-dot online"></span></span>' +
+      '<span class="mem-info"><span class="mem-name bot">' + esc(curGuild().botName || DATA.bot.name) + "</span>" + '<span class="mem-bot">' + SVG.bot + "BOT</span></span>" +
       "</div>" +
-      '<div class="mem-foot">Everything here runs in your browser. No trackers, no outside calls.</div>';
+      '<div class="mem-group"><span>Visitor</span><span class="mem-count">1</span></div><div class="member member-static"><span class="avatar avatar-32 avatar-initials">G</span><span class="mem-name">Guest</span></div>' + '<div class="mem-foot">Unofficial independent portfolio. Not affiliated with Discord, Mojang or Microsoft. Bot demos run locally.</div>';
   }
 
   /* ---------- sidebar user panel (Discord-style) ---------- */
@@ -265,8 +285,8 @@
     if (!el) return;
     el.hidden = curGuild().theme === "ore";
     el.innerHTML =
-      '<div class="user-me"><span class="up-avatar"><img class="avatar avatar-32" src="' + IMG.owner + '" alt=""><span class="status-dot online"></span></span>' +
-      '<span class="up-info"><span class="up-name">' + esc(DATA.owner.name) + '</span><span class="up-sub">Online</span></span></div>' +
+      '<div class="user-me"><span class="up-avatar"><span class="avatar avatar-32 avatar-initials">G</span><span class="status-dot online"></span></span>' +
+      '<span class="up-info"><span class="up-name">' + "Guest" + '</span><span class="up-sub">Online</span></span></div>' +
       '<div class="up-btns">' +
       '<button type="button" class="user-btn' + (voiceMuted ? " off" : "") + '" data-user-btn="mic" aria-pressed="' + voiceMuted + '" title="' + (voiceMuted ? "Unmute microphone" : "Mute microphone") + '" aria-label="Mute microphone">' + SVG.mic + "</button>" +
       '<button type="button" class="user-btn' + (voiceDeaf ? " off" : "") + '" data-user-btn="deaf" aria-pressed="' + voiceDeaf + '" title="' + (voiceDeaf ? "Undeafen" : "Deafen") + '" aria-label="Deafen">' + SVG.headphones + "</button>" +
@@ -282,19 +302,15 @@
       '<div class="modal-body">' +
       '<div class="dembed-fields modal-facts">' +
       '<div class="dfield"><div class="dfield-name">Theme</div><div class="dfield-val">Discord-style HQ \u00B7 Minecraft corner</div></div>' +
-      '<div class="dfield"><div class="dfield-name">Ore mode in HQ</div><div class="dfield-val">' + (state.oreHQ ? "On" : "Off") + "</div></div>" +
       '<div class="dfield"><div class="dfield-name">Data</div><div class="dfield-val">Kept in this browser only</div></div>' +
       "</div>" +
-      '<p class="modal-note">Ore mode puts pixel textures on the HQ walls, like <code>/ore</code>. Reset clears cameos, XP, linked bot accounts and saved settings on this browser.</p>' +
+      '<p class="modal-note">Discord and Minecraft have separate themes. Reset clears cameos, XP, linked bot accounts and saved settings on this browser.</p>' +
       "</div>" +
       '<div class="modal-foot">' +
       '<button type="button" class="dbtn dbtn-danger" data-ui="reset-data">Reset local data</button>' +
-      '<button type="button" class="dbtn dbtn-primary" data-ui="toggle-ore">' + (state.oreHQ ? "Turn ore mode off" : "Turn ore mode on") + "</button>" +
       '<button type="button" class="dbtn dbtn-secondary" data-close-modal>Close</button>' +
       "</div></div>";
-    layer.hidden = false;
-    lastFocus = document.activeElement;
-    layer.classList.add("open");
+    activateModal(layer);
     setTimeout(function () { var b = $(".modal-x", layer); if (b) b.focus(); }, 30);
   }
 
@@ -327,12 +343,28 @@
       }).join("") + "</div>";
   }
 
+  var renderedGuild = null;
   function renderAll() {
-    renderRail();
-    renderSidebar();
-    renderUserPanel();
+    if (renderedGuild !== state.guildId) {
+      renderRail();
+      renderSidebar();
+      renderUserPanel();
+      renderMembers();
+      renderedGuild = state.guildId;
+    } else {
+      // Update selection, not the entire navigation tree.
+      $$("#channelList [data-goto]").forEach(function (el) {
+        var active = el.dataset.goto === state.channelId;
+        el.classList.toggle("active", active);
+        if (active) el.setAttribute("aria-current", "page");
+        else el.removeAttribute("aria-current");
+      });
+      var hunt = $("#rail .rail-hunt");
+      if (hunt) hunt.classList.toggle("active", state.channelId === "cameo-hunt");
+    }
+    var activeRail = $('#rail [data-guild="' + state.guildId + '"]');
+    if (activeRail) activeRail.setAttribute("href", "#/" + state.guildId + "/" + state.channelId);
     renderHeader();
-    renderMembers();
   }
 
   /* ---------- routing ---------- */
@@ -357,6 +389,7 @@
     if (!found) return;
     state.guildId = found.guild.id;
     state.channelId = found.channel.id;
+    found.guild.lastChannel = channelId;
     ensureChannel(channelId);
     hidePopovers();
     hideSlash();
@@ -393,6 +426,7 @@
     var wasHidden = pop.hidden;
     hidePopovers();
     if (wasHidden) {
+      if (!pop.hasChildNodes() && (id === "emojiPop" || id === "stickerPop")) buildPopovers(id);
       pop.hidden = false;
       document.getElementById(btnId).setAttribute("aria-expanded", "true");
     }
@@ -421,7 +455,7 @@
     var pop = $("#slashPop");
     if (value.charAt(0) !== "/" || /\s/.test(value)) { hideSlash(); return; }
     var q = value.slice(1).toLowerCase();
-    slashItems = DATA.commands.filter(function (c) { return c.name.indexOf(q) === 0; });
+    slashItems = DATA.commandsFor(curGuild()).filter(function (c) { return c.name.indexOf(q) === 0; });
     if (!slashItems.length) { hideSlash(); return; }
     if (slashIndex >= slashItems.length) slashIndex = 0;
     pop.innerHTML = '<div class="slash-head">Commands</div>' + slashItems.map(function (c, i) {
@@ -459,7 +493,7 @@
         if (!q || hay.indexOf(q) !== -1) out.push({ type: "channel", title: "#" + c.name, desc: g.name + (c.topic ? " \u00B7 " + c.topic : ""), go: c.id });
       });
     });
-    DATA.commands.forEach(function (c) {
+    DATA.commandsFor(curGuild()).forEach(function (c) {
       var hay = (c.name + " " + c.description).toLowerCase();
       if (q && hay.indexOf(q) !== -1) out.push({ type: "command", title: "/" + c.name + (c.args ? " " + c.args : ""), desc: c.description, cmd: c.name });
     });
@@ -517,21 +551,24 @@
   }
 
   /* ---------- static popovers ---------- */
-  function buildPopovers() {
+  function buildPopovers(id) {
+    if (id === "emojiPop") {
     var emojis = ["\u{1F600}", "\u{1F602}", "\u{1F60E}", "\u{1F914}", "\u{1F440}", "\u{1F525}", "\u2728", "\u{1F48E}", "\u26CF\uFE0F", "\u{1F9F1}", "\u{1F33F}", "\u26A1", "\u{1F3B2}", "\u{1F680}", "\u{1F916}", "\u{1F6E0}\uFE0F", "\u2764\uFE0F", "\u{1F389}"];
     $("#emojiPop").innerHTML = '<div class="pop-title">Emoji</div><div class="emoji-grid">' +
       emojis.map(function (e) { return '<button type="button" class="emoji-item" data-emoji="' + e + '" aria-label="Insert ' + e + '">' + e + "</button>"; }).join("") +
       '<button type="button" class="emoji-item emoji-secret" data-cameo="soundloom" aria-label="A pixel note">' + ico("note", 26) + "</button>" +
       "</div>";
+      return;
+    }
     var stickers = [
-      { name: "tidy-sheet", bg: ["#f59e0b", "#7a4206"] },
-      { name: "csvledger", bg: ["#22c55e", "#14532d"] },
-      { name: "market-day", bg: ["#ef4444", "#7f1d1d"] },
-      { name: "studio-notebook", bg: ["#3b82f6", "#1e3a8a"] },
+      { name: "tidy-sheet" },
+      { name: "csvledger" },
+      { name: "market-day" },
+      { name: "studio-notebook" },
     ];
     $("#stickerPop").innerHTML = '<div class="pop-title">Stickers</div><div class="sticker-grid">' +
       stickers.map(function (s) {
-        return '<button type="button" class="sticker" data-cameo="deskwell" aria-label="' + s.name + '"><img src="' + Pixel.thumb("grid", s.bg) + '" alt=""><span>' + s.name + "</span></button>";
+        return '<button type="button" class="sticker" data-cameo="deskwell" aria-label="' + s.name + '"><img src="assets/img/' + s.name + '.webp" alt="" loading="lazy" decoding="async"><span>' + s.name + "</span></button>";
       }).join("") + "</div>";
   }
 
@@ -548,6 +585,7 @@
       var mg = t.closest("[data-modal-goto]");
       if (mg) { closeModal(); go(mg.dataset.modalGoto); return; }
 
+      if (t.closest(".skip-link")) { e.preventDefault(); $("#input").focus(); return; }
       if (t.closest("#menuBtn")) { $("#app").classList.toggle("sidebar-open"); return; }
       if (t.closest("#membersBtn")) { $("#app").classList.toggle("members-open"); return; }
       if (t.closest("#scrim")) { $("#app").classList.remove("sidebar-open", "members-open"); return; }
@@ -577,13 +615,7 @@
       }
       var uiact = t.closest("[data-ui]");
       if (uiact) {
-        if (uiact.dataset.ui === "toggle-ore") {
-          state.oreHQ = !state.oreHQ;
-          store.set("ore", state.oreHQ);
-          closeModal();
-          renderHeader();
-          toast(state.oreHQ ? "Ore mode on. Pixel textures are now in the walls of HQ." : "Ore mode off. Back to clean Discord grey.");
-        } else if (uiact.dataset.ui === "reset-data") {
+        if (uiact.dataset.ui === "reset-data") {
           try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("eandab0t.") === 0) localStorage.removeItem(k); }); } catch (e) { /* ignore */ }
           location.reload();
         }
@@ -632,10 +664,14 @@
       if (emojiBtn) { insertAtCursor(emojiBtn.dataset.emoji); hidePopovers(); return; }
 
       var gotoEl = t.closest("[data-goto]");
-      if (gotoEl) { go(gotoEl.dataset.goto); return; }
+      if (gotoEl) {
+        if (gotoEl.tagName === "A" && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return;
+        if (gotoEl.tagName === "A") e.preventDefault();
+        go(gotoEl.dataset.goto); return;
+      }
 
       var guildEl = t.closest("[data-guild]");
-      if (guildEl) { var g = guildById(guildEl.dataset.guild); if (g) go(g.home); return; }
+      if (guildEl) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); var g = guildById(guildEl.dataset.guild); if (g) go(g.lastChannel || g.home); return; }
 
       var projEl = t.closest("[data-project]");
       if (projEl) { openProjectModal(projEl.dataset.project); return; }
@@ -662,6 +698,14 @@
     });
 
     document.addEventListener("keydown", function (e) {
+      var layer = $("#modalLayer");
+      if (!layer.hidden && e.key === "Tab") {
+        var items = Array.from(layer.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]')).filter(function (el) { return el.getClientRects().length; });
+        if (!items.length) return;
+        var first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !layer.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && (document.activeElement === last || !layer.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+      }
       if (e.key === "Escape") {
         if (!$("#modalLayer").hidden) { closeModal(); return; }
         if (openSelect) { closeAllSelects(); return; }
@@ -720,17 +764,21 @@
   }
 
   /* ---------- boot ---------- */
-  function boot() {
-    // textures as CSS variables
+  var oreReady = false;
+  function prepareOreTextures() {
+    if (oreReady) return;
+    oreReady = true;
+    // Generate only when the Minecraft interface is opened.
     var rootStyle = document.documentElement.style;
     ["stone", "deepslate", "dirt", "grass", "moss", "planks"].forEach(function (k) {
       rootStyle.setProperty("--tex-" + k, 'url("' + Pixel.texture(k) + '")');
     });
+  }
+  function boot() {
     document.documentElement.style.setProperty("--img-owner", 'url("' + IMG.owner + '")');
 
     $("#signalBtn").innerHTML = '<img src="' + Pixel.icon("signal") + '" width="24" height="24" alt="" draggable="false">';
 
-    buildPopovers();
     bindEvents();
 
     if (window.innerWidth >= 1100) $("#app").classList.add("members-open");
@@ -740,3 +788,4 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+

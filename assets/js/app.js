@@ -86,11 +86,8 @@
   var IMG = {
     owner: "assets/img/owner.webp",
     bot: Pixel.avatar(DATA.bot.avatar.seed, DATA.bot.avatar.palette),
-    guildHQ: Pixel.thumb("logo", ["#5865f2", "#3b43b5"]),
     guildOre: Pixel.thumb("creeper", ["#1f4a22", "#173a1a"]),
-    star: Pixel.thumb("star", ["#ffcf4a", "#b57a12"]),
-    heartThumb: Pixel.thumb("heart", ["#ff7a8a", "#8f2540"]),
-    serverOre: Pixel.thumb("server", ["#4a7bd6", "#1c2f66"]),
+    get star() { return Pixel.thumb("star", ["#ffcf4a", "#b57a12"]); },
   };
   var iconCache = {};
   function ico(name, size) {
@@ -100,7 +97,7 @@
     }
     return iconCache[key];
   }
-  function projectThumb(p) { return p.img || Pixel.thumb(p.thumb.icon, p.thumb.bg); }
+  function projectThumb(p) { return p.img || ""; }
 
   /* ---------- state ---------- */
   var state = {
@@ -108,8 +105,8 @@
     channelId: "welcome",
     logs: {},
     inited: {},
+    introCount: {},
     cameos: new Set(store.get("cameos", [])),
-    oreHQ: !!store.get("ore", false),
     projectFilter: "all",
     replyIndex: 0,
     msgSeq: 0,
@@ -158,7 +155,7 @@
     }).join("") + "</div>";
   }
   function cmdListHtml() {
-    return '<div class="cmd-list">' + DATA.commands.map(function (c) {
+    return '<div class="cmd-list">' + DATA.commandsFor(curGuild()).map(function (c) {
       return '<div class="cmd-row"><code class="cmd-name">/' + esc(c.name) + (c.args ? " " + esc(c.args) : "") + '</code><span class="cmd-desc">' + esc(c.description) + "</span></div>";
     }).join("") + "</div>";
   }
@@ -171,6 +168,11 @@
   }
 
   /* ---------- message shells ---------- */
+  function botAvatar(guild, size) {
+    var cls = "avatar avatar-" + size;
+    if (guild.initials && !guild.img) return '<span class="' + cls + ' avatar-initials">' + esc(guild.initials) + '</span>';
+    return '<img class="' + cls + '" src="' + (guild.img || IMG.bot) + '" alt="">';
+  }
   function messageShell(msg, guild) {
     var isUser = msg.kind === "user";
     if (guild.theme === "ore") {
@@ -183,9 +185,9 @@
         '<span class="ore-msg-time">' + esc(msg.ts) + "</span></div>" +
         '<div class="ore-msg-body">' + msg.html + "</div></article>";
     }
-    var name = isUser ? DATA.owner.name : DATA.bot.name;
+    var name = isUser ? "Guest" : (guild.botName || DATA.bot.name);
     return '<article class="msg ' + (isUser ? "from-user" : "from-bot") + '" data-msg-id="' + msg.id + '" data-msg-author="' + esc(name) + '">' +
-      '<img class="avatar avatar-40" src="' + (isUser ? IMG.owner : IMG.bot) + '" alt="" draggable="false">' +
+      (isUser ? '<span class="avatar avatar-40 avatar-initials">G</span>' : botAvatar(guild, 40)) +
       '<div class="msg-body"><div class="msg-head">' +
       '<span class="msg-author">' + esc(name) + "</span>" +
       (isUser ? "" : '<span class="bot-tag" title="Bot">' + SVG.bot + "BOT</span>") +
@@ -219,6 +221,7 @@
       state.logs[channelId] = [];
       var builder = CHANNELS[channelId];
       if (builder) builder().forEach(function (m) { state.logs[channelId].push(m); });
+      state.introCount[channelId] = state.logs[channelId].length;
     }
     return state.logs[channelId];
   }
@@ -233,8 +236,12 @@
     var log = ensureChannel(channelId);
     var full = Object.assign({ id: "m" + (++state.msgSeq), ts: timeFmt() }, msg);
     log.push(full);
+    // ponytail: retain the channel introduction and latest 200 interactions; add history pagination only if needed.
+    var intro = state.introCount[channelId] || 0;
+    var removed = log.length > intro + 200 ? log.splice(intro, 1)[0] : null;
     if (state.channelId === channelId) {
       var wrap = $("#messages");
+      if (removed) { var old = $('[data-msg-id="' + removed.id + '"]', wrap); if (old) old.remove(); }
       wrap.insertAdjacentHTML("beforeend", messageShell(full, curGuild()));
       hydrateWidgets(wrap.lastElementChild);
       scrollToBottom(true);
@@ -270,7 +277,8 @@
     }
     wrap.innerHTML = head + log.map(function (m) { return messageShell(m, g); }).join("");
     hydrateWidgets(wrap);
-    if (g.theme === "ore") wrap.scrollTop = 0;
+    // Open professional pages at their introduction; live conversations still follow the latest message.
+    if (g.theme === "ore" || (g.id === "hq" && log.length === state.introCount[state.channelId])) wrap.scrollTop = 0;
     else scrollToBottom(false);
   }
 
@@ -284,8 +292,8 @@
         '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
         '<span class="ore-msg-time">is typing\u2026</span></div>';
     } else {
-      t.innerHTML = '<img class="avatar avatar-24" src="' + IMG.bot + '" alt=""><span class="typing-text"><strong>' +
-        esc(DATA.bot.name) + '</strong> is typing<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span>';
+      t.innerHTML = botAvatar(curGuild(), 24) + '<span class="typing-text"><strong>' +
+        esc(curGuild().botName || DATA.bot.name) + '</strong> is typing<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></span>';
     }
     t.hidden = false;
   }
@@ -300,7 +308,7 @@
         : '<div class="msg-text">' + body + "</div>";
     }
     var msg = { kind: "bot", html: html, ephemeral: !!opts.ephemeral };
-    var delay = opts.delay == null ? 380 + Math.random() * 340 : opts.delay;
+    var delay = Math.max(900, opts.delay || 0) + Math.random() * 750;
     pending[channelId] = (pending[channelId] || 0) + 1;
     if (state.channelId === channelId) updateTyping();
     setTimeout(function () {
@@ -442,6 +450,7 @@
     var name = cmd.name;
     var chId = ch;
 
+    if (!DATA.commandsFor(channelById(ch).guild).some(function (c) { return c.name === name; })) { reply(ch, "This command belongs to a different application. Choose its server in the rail."); return; }
     if (window.Bots && Bots.has(name)) { Bots.run(name, args, ch); return; }
 
     if (name === "help") { reply(chId, null, { html: helpHtml(theme) }); return; }
@@ -509,21 +518,11 @@
       return;
     }
 
-    if (name === "ore") {
-      if (theme === "ore") { reply(chId, "This corner already lives in ore mode. Try `/ore` in Eandab0t HQ."); return; }
-      state.oreHQ = !state.oreHQ;
-      store.set("ore", state.oreHQ);
-      renderHeader();
-      reply(chId, state.oreHQ
-        ? "Ore mode **on**. \u{1F9F1} Pixel textures are now in the walls of HQ. Type `/ore` again to switch back."
-        : "Ore mode **off**. Back to clean Discord grey.");
-      return;
-    }
-
     if (name === "clear") {
       ensureChannel(chId);
       closeAllSelects();
       state.logs[chId] = [];
+      state.introCount[chId] = 0;
       pending[chId] = 0;
       if (state.channelId === chId) { renderMessages(); updateTyping(); }
       reply(chId, "\u{1F9F9} Channel cleared.", { delay: 160, ephemeral: true });
@@ -561,7 +560,7 @@
         return;
       }
     }
-    genericReply(t, channelId);
+    if (channelById(channelId).guild.id === "hq" || themeOfChannel(channelId) === "ore") genericReply(t, channelId);
   }
 
   function sendMessage() {
@@ -578,7 +577,7 @@
       ? '<div class="ore-panel ore-user-panel"><div class="ore-text">' + md(text) + "</div></div>"
       : '<div class="msg-text">' + md(text) + "</div>";
     pushMessage(ch, { kind: "user", html: html });
-    if (window.Bots) Bots.onUserMessage(text, ch);
+    if (window.Bots && state.guildId === "eanxp" && text.charAt(0) !== "/") Bots.onUserMessage(text, ch);
     handleUserText(text, ch);
   }
 
