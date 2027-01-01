@@ -153,7 +153,7 @@
       '<div class="dembed-title">' + esc(p.tagline) + "</div>" +
       '<div class="dembed-desc">' + esc(p.description) + "</div>" +
       '<div class="dembed-fields">' +
-      '<div class="dfield"><div class="dfield-name">Status</div><div class="dfield-val"><strong>Live</strong> \u00B7 active users</div></div>' +
+      '<div class="dfield"><div class="dfield-name">Status</div><div class="dfield-val"><strong>Hosting project</strong> \u00B7 availability unverified</div></div>' +
       '<div class="dfield"><div class="dfield-name">Sign in</div><div class="dfield-val"><a href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">eanhost.dpdns.org</a></div></div>' +
       '<div class="dfield"><div class="dfield-name">Built on</div><div class="dfield-val">Pelican</div></div>' +
       '<div class="dfield"><div class="dfield-name">Public repo</div><div class="dfield-val">EanHost-Android \u00B7 MIT</div></div>' +
@@ -165,7 +165,7 @@
       ]) +
       "</div>";
     var panel = '<div class="eh-panel" role="img" aria-label="Preview of the EanHost sign-in page">' +
-      '<div class="eh-top"><img src="assets/img/eanhost-64.webp" alt="" width="22" height="22"><span>EanHost</span><span class="eh-live"><i></i>Live</span></div>' +
+      '<div class="eh-top"><img src="assets/img/eanhost-64.webp" alt="" width="22" height="22"><span>EanHost</span><span class="eh-live"><i></i>Preview</span></div>' +
       '<div class="eh-title">Sign in</div>' +
       '<div class="eh-sub">or <span class="eh-link">sign up for an account</span></div>' +
       '<div class="eh-field"><span>Login *</span><div class="eh-input"></div></div>' +
@@ -177,7 +177,7 @@
     var liveCard = cv2("#3b82f6",
       '<div class="cv2-section eh-sec"><div class="cv2-text">' +
       '<div class="cv2-h1">\u{1F7E2} EanHost is live</div>' +
-      '<div class="cv2-lead">A real hosting service at <a href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">eanhost.dpdns.org</a>, with active users.</div>' +
+      '<div class="cv2-lead">A real hosting service at <a href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">eanhost.dpdns.org</a>. Current availability has not been checked.</div>' +
       '<div class="msg-text">' + md("People sign in, manage their services and run on the panel every day. The sign-in card on the right is a local copy of that page \u2014 the real one opens in a new tab.") + "</div>" +
       "</div>" + panel + "</div>" +
       actions([
@@ -281,7 +281,7 @@
     );
 
     var mining = orePanel("NOW MINING",
-      '<div class="ore-text"><p>New addons and experiments are in the works. Check back later. ProxiChat is in beta 1.0.37; try it in <button type="button" class="link-btn ore-link" data-goto="proxi-addon">ProxiChat</button>.</p></div>' +
+      '<div class="ore-text"><p>New addons and experiments are in the works. Check back later. Explore the ProxiChat demo in <button type="button" class="link-btn ore-link" data-goto="proxi-addon">ProxiChat</button>.</p></div>' +
       '<div class="ore-vein">' +
       ico("grass", 36) + ico("pickaxe", 40) +
       '<button type="button" class="pix-btn" data-cameo="proxichat" aria-label="A shiny block">' + ico("ore", 48) + "</button>" +
@@ -299,7 +299,7 @@
       '<div class="ore-split">' +
       '<img class="ore-big-art' + (p.img ? " is-photo" : "") + '" src="' + projectThumb(p) + '" alt="">' +
       '<div class="ore-text"><p>' + esc(p.tagline) + " " + esc(p.description) + "</p>" + tagRow(p.tags, "tag-ore") +
-      '<p class="ore-note">Latest preview: 2.1.0-pre3. The Verify Bot links your Minecraft account; the portal handles preview downloads.</p></div>' +
+      '<p class="ore-note">Example preview: 2.1.0-pre3. The Verify Bot links your Minecraft account; the portal handles preview downloads.</p></div>' +
       "</div>" +
       '<div class="ore-actions">' +
       oreBtn("Open Patreon portal \u2192", 'data-goto="patreon"', "primary") +
@@ -317,7 +317,7 @@
       '<div class="ore-split">' +
       '<img class="ore-big-art is-photo" src="assets/img/blurry.webp" alt="Blurry\'s Java PvP logo">' +
       '<div class="ore-text"><p><strong>Blurry\'s Java PvP Patreon Access Portal.</strong> Connect your Patreon account, link one Minecraft Bedrock account and download previews of Blurry\'s Java PvP.</p>' +
-      '<p class="ore-note">Latest preview: <strong>Blurry\'s Java PvP 2.1.0-pre3</strong> \u2014 \u201CFixes from the Pre-Release 2 reports.\u201D</p></div>' +
+      '<p class="ore-note">Example preview: <strong>Blurry\'s Java PvP 2.1.0-pre3</strong> \u2014 \u201CFixes from the Pre-Release 2 reports.\u201D</p></div>' +
       "</div>" +
       '<div class="ore-actions">' +
       oreBtn("Release notes", 'data-bot="rel-notes"', "primary") +
@@ -341,7 +341,7 @@
       '<div class="rack-leds" aria-hidden="true"><i></i><i></i><i></i></div>' +
       "</div>" +
       '<div class="ore-text"><p>I run and build Minecraft servers and the panels behind them.</p>' +
-      '<p>My hosting service, <strong>EanHost</strong>, is live at <a class="ore-link" href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">eanhost.dpdns.org</a> and has active users. It is built on Pelican. <strong>EanHost-Android</strong> turns old Android tablets into a supervised fleet over adb.</p></div>' +
+      '<p>My hosting service, <strong>EanHost</strong>, has a project link at <a class="ore-link" href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">eanhost.dpdns.org</a> . It is built on Pelican. <strong>EanHost-Android</strong> turns old Android tablets into a supervised fleet over adb.</p></div>' +
       "</div>" +
       '<div class="ore-actions">' +
       '<a class="ore-btn ore-btn-primary" href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">Open EanHost \u2197</a>' +

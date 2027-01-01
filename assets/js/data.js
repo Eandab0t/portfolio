@@ -563,3 +563,86 @@ window.PORTFOLIO = {
   d.replies.playgroundIntro = "I help you navigate the portfolio. Each application has a dedicated server on the left.";
   d.replies.helpIntro = "Commands available in this server.";
 })(window.PORTFOLIO);
+
+/* Repository evidence refresh, 2026-12-31. Public links are checked against the
+   owner's visible repository inventory; private work is described at a high level. */
+(function (d) {
+  var get = function (id) { return d.projects.find(function (p) { return p.id === id; }); };
+  var update = function (id, fields) { Object.assign(get(id), fields); };
+  Object.assign(d.owner, {
+    role: "Independent developer",
+    roles: ["Software engineering", "Infrastructure", "Developer tools", "Technical research"],
+    aboutShort: "I build local-first software, Discord applications, hosting tools and device-management systems, and investigate mobile and embedded computing.",
+    focus: ["Software engineering", "Linux & infrastructure", "Networking & automation", "Audio software", "Technical research"],
+    languages: "Python · JavaScript / TypeScript · C / C++ (WASI research) · Go (architecture research)",
+    now: "Current work includes Fusion Studio, EanHost-Android, ProxiChat and mobile development research."
+  });
+  update("fusion-studio", {
+    tagline: "Offline Linux timeline editor for DJ mixes and mashups.",
+    description: "A native Linux editor for multitrack audio arrangements, beat synchronization, loops, transitions and local export. The repository documents Debian 13 amd64 support and an Alpha 12 candidate; it is not a stable production release.",
+    tags: ["Python", "Linux", "Audio", "GPL-3.0-only", "Alpha"],
+    facts: [["Platform","Debian 13 · amd64"],["Stage","Alpha 12 candidate"],["Evidence","Public source and status documentation"]],
+    links: [{label:"Public source",url:"https://github.com/Eandab0t/FusionStudio"},{label:"Alpha status",url:"https://github.com/Eandab0t/FusionStudio/blob/main/docs/STATUS.md"}],
+    note: "Physical-device latency, battery endurance and some optional integrations remain unverified."
+  });
+  update("pocketforge", {
+    name: "Mobile Development Research",
+    tagline: "Evidence-led iOS terminal and runtime compatibility research.",
+    description: "Formerly PocketForge. Reproducible experiments on an iPhone using a-Shell, Python, NumPy, Node.js, C/C++ WASI and local Git. Three baseline runs and two workload pilots are documented; automated Node worker-thread checks remain inconclusive.",
+    tags: ["Python", "iOS", "WASI", "Benchmarking"],
+    facts: [["Evidence","3 baseline runs · 2 workload pilots"],["Pilot checks","18/18 stages per pilot"],["Limit","One device; no general language-speed ranking"]],
+    links: [{label:"Public research repository",url:"https://github.com/Eandab0t/iOS-Terminal-Research"},{label:"Compatibility matrix",url:"https://github.com/Eandab0t/iOS-Terminal-Research/blob/main/research/COMPATIBILITY.md"}],
+    note:"Controlled performance, memory, energy, thermal and cross-device studies remain open."
+  });
+  update("ean-hub", {
+    tagline: "Architecture research for heterogeneous device orchestration.",
+    description: "A proposed unified control plane for a mixed Linux and Android fleet. Phase 0 documents controller/agent architecture, device enrollment, telemetry, scheduling and trust boundaries. The reviewed default branch is architecture documentation, not evidence of a deployed implementation.",
+    tags: ["Systems design", "Go (planned)", "Infrastructure", "Phase 0"],
+    facts: [["Stage","Architecture foundation"],["Source","Private"],["Related implementation","EanHost-Android"]],
+    links: [{label:"Related public Android fleet tooling",url:"https://github.com/Eandab0t/EanHost-Android"}],
+    note:"Private development project; production rollout is not verified."
+  });
+  update("eanhost", {
+    tagline:"Hosting infrastructure and Android fleet management.",
+    description:"EanHost-Android provides a Linux-hosted control panel for Android/Termux workers over ADB, durable task execution, bot supervision and an optional persistent TCP fast path with ADB fallback. The hosting service is a separate project built around Pelican.",
+    tags:["Python","Linux","ADB","Android","MIT"],
+    facts:[["Public project","EanHost-Android"],["Documented release","v1.0.0-beta.1"],["Control plane","Python standard library"],["Hosting availability","Not independently checked"]],
+    note:"The hosting URL is retained as a project link; availability and current user counts have not been independently verified."
+  });
+  update("proxichat", {
+    description:"A Minecraft Bedrock addon calculates distance-dependent volume. A Discord audio relay receives gain information, mixes nearby players' audio and returns it through private voice channels. Source is private; the portfolio offers a local demonstration.",
+    tags:["JavaScript","Discord","Real-time audio","Networking"],
+    facts:[["Architecture","Bedrock addon + Discord relay"],["Source","Private"],["Demo","Local account and voice interaction preview"]],
+    links:[{label:"Public addon listing",url:"https://www.curseforge.com/minecraft-bedrock/addons/proxichat"}],
+    note:"Current guild count and live availability have not been independently verified."
+  });
+  update("eanxp", {note:"Private source; use the dedicated EanXP demo server. The repository documents Python, SQLite and buffered XP writes."});
+  update("blurrys-verify-bot", {
+    description:"Discord verification and whitelist tooling for Minecraft Bedrock accounts, with account confirmation, SQLite-backed state, configurable roles and staff workflows. Part of the Blurry's Java PvP access ecosystem.",
+    tags:["Python","Discord","SQLite","Verification"],
+    note:"Private source; the dedicated Verify Bot server demonstrates selected workflows locally."
+  });
+  update("blurrys-java-pvp", {
+    facts:[["Role","Contributor, not addon owner"],["Contributions","Verification bot, portal, database backend, shield"],["Portal stack","React · TypeScript · Vercel · Firebase"]],
+    note:"The addon belongs to Blurry; portal and verification code are private. Preview release details are illustrative snapshots."
+  });
+  update("cubixa-studio", {facts:[["Status","Historical project; repository not found in current inventory"]],note:"Historical project description retained; current repository and development status could not be verified."});
+  update("webtimize", {
+    description:"Three independent tools: Compressor prepares static assets (minification, compression sidecars and fingerprinting); Live is a Chrome/Firefox extension for supported-page cleanup; Inspector audits performance, accessibility, SEO and security from a local browser.",
+    facts:[["Suite","Compressor · Live · Inspector"],["Distribution","GitHub release artifacts; registry/store publication not assumed"],["Scope","Local-first developer tooling"]]
+  });
+  d.moreRepos = d.moreRepos.filter(function (p) { return p.name !== "PocketForge"; });
+  d.moreRepos.push(
+    {name:"Soundloom",note:"Local music-library management and metadata tools",url:"https://github.com/Eandab0t/Soundloom"},
+    {name:"SignalSort",note:"Evidence-based file classification, batch rename preview and undo",url:"https://github.com/Eandab0t/SignalSort"}
+  );
+  var hub = d.guilds.find(function(g){return g.id==="hq";});
+  var research = hub.channels.find(function(c){return c.id==="pocketforge";});
+  if(research) {research.name="mobile-research";research.topic=get("pocketforge").tagline;}
+  hub.channels.forEach(function(c){if(c.project) {var p=get(c.project);if(p)c.topic=p.tagline;}});
+  var fusion = d.cameos.find(function(c){return c.id==="fusionstudio";});
+  fusion.description=get("fusion-studio").description;
+  var proxi=d.cameos.find(function(c){return c.id==="proxichat";});
+  proxi.description=get("proxichat").description;
+  proxi.tags=["Cameo","Minecraft","Voice","Local demo"];
+})(window.PORTFOLIO);

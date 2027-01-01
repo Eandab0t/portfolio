@@ -249,7 +249,7 @@
       if (theme !== "ore") hist = md(hist);
       send(ch, theme, {
         accent: "#5865f2", title: "\u{1F504} Update panel",
-        inner: fields([["Running version", "<code>2.1.0-pre3</code> \u00B7 <code>0f1313d</code>"], ["Recent deploys", hist]]),
+        inner: fields([["Example version", "<code>2.1.0-pre3</code> \u00B7 <code>0f1313d</code>"], ["Recent deploys", hist]]),
         desc: "Owner-only panel. Each button below runs the real updater wording against a local, fake checkout.",
         list: [
           { label: "Update", act: "bvb-update", style: "primary" },
@@ -342,7 +342,7 @@
       send(ch, theme, {
         accent: "#a870ff", title: "ProxiChat addon",
         desc: "Proximity voice chat for Minecraft Bedrock, bridged into Discord voice.",
-        inner: fields([["Version", "Beta 1.0.37"], ["Platform", "Minecraft Bedrock \u00B7 Windows for now"], ["Price", "Free on CurseForge"], ["Group size", "Up to 15 players"]]),
+        inner: fields([["Demo version", "Historical beta 1.0.37"], ["Platform", "Minecraft Bedrock \u00B7 Windows for now"], ["Price", "Free on CurseForge"], ["Group size", "Up to 15 players"]]),
         list: [{ label: "Addon on CurseForge", href: CURSE, style: "primary" }, { label: "Distance demo", act: "pxc-demo", style: "secondary" }, { label: "Voice room preview", act: "pxc-room", style: "secondary" }],
         footer: "ProxiChat \u00B7 local demo \u00B7 opening CurseForge is the only outside link",
       });
@@ -351,7 +351,7 @@
       send(ch, theme, {
         accent: "#a870ff", title: "ProxiChat credits",
         desc: "Created by Eandab0t. ProxiChat is a proximity voice addon for Minecraft Bedrock, with a relay bot that brings players into a Discord voice channel.",
-        inner: fields([["Addon", "Beta 1.0.37 \u00B7 free on CurseForge"], ["In-game", "<code>/proxichat:group</code> \u00B7 <code>/proxichat:token</code>"], ["Discord", "<code>/connect</code> \u00B7 <code>/account</code> \u00B7 <code>/token</code> \u00B7 <code>/addon</code> \u00B7 <code>/credits</code>"]]),
+        inner: fields([["Addon", "Example beta 1.0.37 \u00B7 public addon listing"], ["In-game", "<code>/proxichat:group</code> \u00B7 <code>/proxichat:token</code>"], ["Discord", "<code>/connect</code> \u00B7 <code>/account</code> \u00B7 <code>/token</code> \u00B7 <code>/addon</code> \u00B7 <code>/credits</code>"]]),
         list: [{ label: "Addon on CurseForge", href: CURSE, style: "primary" }],
         footer: "ProxiChat \u00B7 local demo",
       });

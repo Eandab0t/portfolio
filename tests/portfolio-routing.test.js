@@ -20,3 +20,8 @@ console.log("Portfolio route and command checks passed");
 
 assert(d.guilds.find(g=>g.id==="proxi").channels.some(c=>c.voice));
 for(const g of d.guilds.filter(g=>g.botName)) assert(g.channels.some(c=>c.name==="commands"));
+
+// Public project links must not regress to a private or superseded repository.
+assert(d.projects.find(p=>p.id==="pocketforge").links.some(l=>l.url==="https://github.com/Eandab0t/iOS-Terminal-Research"));
+assert(!d.projects.find(p=>p.id==="ean-hub").links.some(l=>l.url==="https://github.com/Eandab0t/EAN-Hub"));
+assert(!JSON.stringify(d.moreRepos).includes("github.com/Eandab0t/PocketForge"));
