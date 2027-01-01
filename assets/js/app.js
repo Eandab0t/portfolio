@@ -277,7 +277,8 @@
     }
     wrap.innerHTML = head + log.map(function (m) { return messageShell(m, g); }).join("");
     hydrateWidgets(wrap);
-    if (g.theme === "ore") wrap.scrollTop = 0;
+    // Open professional pages at their introduction; live conversations still follow the latest message.
+    if (g.theme === "ore" || (g.id === "hq" && log.length === state.introCount[state.channelId])) wrap.scrollTop = 0;
     else scrollToBottom(false);
   }
 

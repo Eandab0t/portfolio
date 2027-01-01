@@ -14,30 +14,56 @@
   /* ---------- channel content ---------- */
   var CHANNELS = {};
 
+  function channelLink(id, label, primary) {
+    return '<a class="dbtn dbtn-' + (primary ? "primary" : "secondary") + '" href="#/hq/' + esc(id) + '" data-goto="' + esc(id) + '">' + esc(label) + '</a>';
+  }
+  function evidenceLinks(p) {
+    return (p.links || []).map(function(l) {
+      return '<a class="dbtn dbtn-secondary" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' ↗</a>';
+    });
+  }
+  function caseCard(p) {
+    var info = DATA.owner.professional.cases[p.id];
+    var sections = [["Problem",info.problem],["Technical approach",info.approach],["Evidence",info.evidence]];
+    return cv2(p.accent,
+      '<div class="portfolio-kicker">PROJECT CASE STUDY · ' + esc(info.stage) + '</div>' +
+      sec('<h2 class="portfolio-title">' + esc(p.name) + '</h2><p class="portfolio-lead">' + esc(p.tagline) + '</p>' + tagRow(p.tags), p.img ? '<img class="cv2-thumb is-photo" width="80" height="80" src="' + esc(p.img) + '" alt="" decoding="async">' : "") +
+      '<div class="portfolio-case">' + sections.map(function(s){return '<section><h3>' + esc(s[0]) + '</h3><p>' + esc(s[1]) + '</p></section>';}).join("") + '</div>' +
+      (p.note ? '<p class="portfolio-note">' + esc(p.note) + '</p>' : '') +
+      actions(evidenceLinks(p).concat((p.actions || []).map(function(a){return btn(esc(a.label),'data-goto="' + esc(a.channel) + '"',"primary");}),[btn("Project details",'data-project="' + p.id + '"',"secondary"),channelLink("welcome","Back to overview")]))
+    ,"portfolio-card");
+  }
   CHANNELS.welcome = function () {
+    var owner = DATA.owner;
+    var featured = owner.professional.selected.map(function(id){
+      var p = project(id), info = owner.professional.cases[id], route = id === "eanhost" ? "hosting" : id;
+      return '<a class="portfolio-tile" href="#/hq/' + route + '" data-goto="' + route + '">' +
+        '<div class="portfolio-tile-head">' + (p.img ? '<img src="' + esc(p.img) + '" width="32" height="32" alt="" decoding="async">' : "") + '<strong>' + esc(p.name) + '</strong><span aria-hidden="true">↗</span></div>' +
+        '<span class="portfolio-stage">' + esc(info.stage) + '</span><span class="portfolio-tile-desc">' + esc(p.tagline) + '</span></a>';
+    }).join("");
     var hero = cv2("#5865f2",
-      sec(
-        '<div class="cv2-h1">' + esc(DATA.owner.headline) + "</div>" +
-        '<div class="cv2-lead">' + DATA.owner.roles.map(esc).join(" \u00B7 ") + "</div>" +
-        '<div class="msg-text">' + md(DATA.owner.intro) + "</div>",
-        '<img class="cv2-thumb" width="80" height="80" src="' + IMG.owner + '" alt="" fetchpriority="high">'
-      ) + cv2div() +
-      sec('<div class="msg-text">' + md("**Try it:** click a button, pick from a menu, or type `/help` in the box below.") + "</div>") +
-      actions([
-        btn("\u{1F9ED} Explore projects", 'data-goto="projects"', "primary"),
-        btn("\u{1F916} Meet the bot", 'data-goto="bot-playground"', "secondary"),
-        btn("\u2728 Cameo hunt", 'data-goto="cameo-hunt"', "secondary"),
-      ]) +
-      '<div class="reactions" role="group" aria-label="Reactions">' +
-      [["\u{1F525}", 3], ["\u{1F9F1}", 2], ["\u{1F48E}", 1], ["\u{1F916}", 2]].map(function (r) {
-        return '<button type="button" class="react" data-action="react" data-emoji="' + r[0] + '" aria-pressed="false"><span class="react-e">' + r[0] + '</span><span class="react-c">' + r[1] + "</span></button>";
-      }).join("") + "</div>"
-    );
-    var jump = cv2("#eb459e",
-      sec('<div class="msg-text">' + md("**Where do you want to go?**\nPick a spot and I'll take you there.") + "</div>") +
+      '<div class="portfolio-kicker">EANDAB0T / INDEPENDENT DEVELOPER</div>' +
+      sec('<h2 class="portfolio-title">' + esc(owner.headline) + '</h2><p class="portfolio-lead">' + esc(owner.intro) + '</p>',
+        '<img class="portfolio-avatar" width="72" height="72" src="' + IMG.owner + '" alt="" fetchpriority="high">') +
+      actions([channelLink("skills","Skills & experience",true),channelLink("contact","Contact"),'<a class="dbtn dbtn-secondary" href="https://github.com/Eandab0t" target="_blank" rel="noopener noreferrer">GitHub ↗</a>']) +
+      cv2div() +
+      '<div class="portfolio-section-head"><h3>Selected work</h3><span>Project evidence &amp; status</span></div><div class="portfolio-grid">' + featured + '</div>' +
+      actions([channelLink("projects","All projects"),channelLink("contributions","Contributions")]) +
+      cv2div() + '<h3 class="portfolio-subtitle">Explore the interactive portfolio</h3><p class="portfolio-note">Switch servers on the left to try individual bot demos, or visit the separate Minecraft-themed Blockyard. All demonstrations run locally.</p>' +
+      actions([channelLink("bot-playground","Bot servers"),btn("Minecraft corner",'data-goto="addons"',"secondary"),channelLink("cameo-hunt","Cameo hunt")]) +
       '<div data-select="welcome-jump"></div>'
-    );
-    return [mkMsg("bot", hero), mkMsg("bot", jump)];
+    ,"portfolio-card portfolio-welcome");
+    return [mkMsg("bot",hero)];
+  };
+
+  CHANNELS.skills = function () {
+    var skills = DATA.owner.professional.skills.map(function(s){return '<section><h3>' + esc(s[0]) + '</h3><p>' + esc(s[1]) + '</p></section>';}).join("");
+    return [mkMsg("bot",cv2("#5865f2",
+      '<div class="portfolio-kicker">TECHNICAL PROFILE</div><h2 class="portfolio-title">Skills &amp; experience</h2><p class="portfolio-lead">Self-directed project work across software, infrastructure and research. Explore the cases for specific implementations, current status and limitations.</p>' +
+      '<div class="portfolio-case">' + skills + '</div>' +
+      '<h3 class="portfolio-subtitle">How I work</h3><p class="portfolio-note">Build a working baseline, test the behavior, measure before optimizing, document limitations and keep deployments reviewable.</p>' +
+      actions([channelLink("fusion-studio","Software",true),channelLink("hosting","Infrastructure"),channelLink("pocketforge","Research"),channelLink("webtimize","Web tooling"),channelLink("contact","Contact")])
+    ,"portfolio-card"))];
   };
 
   CHANNELS.about = function () {
@@ -176,9 +202,9 @@
       "</div>";
     var liveCard = cv2("#3b82f6",
       '<div class="cv2-section eh-sec"><div class="cv2-text">' +
-      '<div class="cv2-h1">\u{1F7E2} EanHost is live</div>' +
+      '<div class="cv2-h1">\u{1F7E2} EanHost sign-in preview</div>' +
       '<div class="cv2-lead">A real hosting service at <a href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">eanhost.dpdns.org</a>. Current availability has not been checked.</div>' +
-      '<div class="msg-text">' + md("People sign in, manage their services and run on the panel every day. The sign-in card on the right is a local copy of that page \u2014 the real one opens in a new tab.") + "</div>" +
+      '<div class="msg-text">' + md("The sign-in card on the right is an illustrative local preview \u2014 the real one opens in a new tab.") + "</div>" +
       "</div>" + panel + "</div>" +
       actions([
         '<a class="dbtn dbtn-primary" href="' + esc(liveUrl) + '" target="_blank" rel="noopener noreferrer">Open EanHost \u2197</a>',
@@ -359,6 +385,7 @@
     return [mkMsg("bot", panel)];
   };
 
+    var originalHosting = CHANNELS.hosting;
     DATA.guilds.forEach(function (g) {
       g.channels.forEach(function (c) {
         if (c.demo) CHANNELS[c.id] = function () {
@@ -366,7 +393,11 @@
           if (c.voice) controls.push(btn("Open voice room preview", 'data-bot="pxc-room"', "primary"), btn("Distance simulator", 'data-bot="pxc-demo"', "secondary"));
           return [mkMsg("bot", cv2("#5865f2", sec('<div class="cv2-h1">' + esc(g.name) + '</div><div class="msg-text">' + esc(c.topic) + '</div>') + (controls.length ? actions(controls) : "") + '<div class="cv2-note">Local sandbox · no real accounts, voice connection or deployments.</div>'))];
         };
-        if (c.project && !CHANNELS[c.id]) CHANNELS[c.id] = function () {
+        if (c.project && DATA.owner.professional.cases[c.project]) CHANNELS[c.id] = function () {
+          var cards = [mkMsg("bot",caseCard(project(c.project)))];
+          return c.id === "hosting" ? cards.concat(originalHosting()) : cards;
+        };
+        else if (c.project && !CHANNELS[c.id]) CHANNELS[c.id] = function () {
           var p = project(c.project);
           return [mkMsg("bot", cv2(p.accent, projectCardHtml(p) + cv2div() + sec('<div class="msg-text">' + esc(p.description) + '</div>') + actions((p.actions || []).map(function (a) { return btn(esc(a.label), 'data-goto="' + esc(a.channel) + '"', "primary"); }).concat((p.links || []).map(function (l) { return '<a class="dbtn dbtn-secondary" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>'; })))))];
         };

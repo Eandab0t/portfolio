@@ -104,3 +104,33 @@ button, .rail-btn, .ch { touch-action: manipulation; }
   .msg-tool { min-width: 44px; min-height: 44px; }
 }
 .composer-area { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+
+/* Recruiter-friendly content cards, scoped to HQ; no theme changes for bot servers. */
+.portfolio-card { max-width: 820px; padding: 20px; gap: 16px; }
+.portfolio-kicker { color: #b5bac1; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.portfolio-title { margin: 0; color: var(--text-bright); font-size: clamp(23px, 3vw, 32px); line-height: 1.15; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.portfolio-lead { margin: 10px 0 0; color: var(--text); font-size: 15px; line-height: 1.55; }
+.portfolio-avatar { flex: none; border-radius: 20px; object-fit: cover; }
+.portfolio-section-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 10px; }
+.portfolio-section-head h3, .portfolio-subtitle { margin: 0; color:var(--text-bright); font-size: 16px; }
+.portfolio-section-head > span, .portfolio-note { color:#b5bac1; font-size:13px; line-height:1.5; margin:0; }
+.portfolio-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:8px; }
+.portfolio-tile { display:flex; flex-direction:column; gap:7px; min-width:0; padding:12px; color:var(--text); background:#303237; border:1px solid #44474e; border-radius:8px; text-decoration:none; }
+.portfolio-tile:hover, .portfolio-tile:focus-visible { border-color:#8791ff; background:#383b43; }
+.portfolio-tile-head { display:flex; align-items:center; gap:8px; min-width:0; }
+.portfolio-tile-head img { flex:none; border-radius:6px; object-fit:cover; }
+.portfolio-tile-head strong { color:var(--text-bright); flex:1; font-size:15px; overflow-wrap:anywhere; }
+.portfolio-tile-head > span { color:#a7afff; font-size:15px; }
+.portfolio-stage { font-size:11px; font-weight:600; color:#b7c2ff; }
+.portfolio-tile-desc { color:var(--text); font-size:13px; line-height:1.4; }
+.portfolio-case { display:grid; gap:8px; }
+.portfolio-case section { padding:12px; background:#303237; border:1px solid #44474e; border-radius:6px; min-width:0; }
+.portfolio-case h3 { margin:0 0 4px; font-size:13px; color:#b7c2ff; }
+.portfolio-case p { margin:0; font-size:14px; line-height:1.55; overflow-wrap:anywhere; }
+@media(max-width:560px) {
+  .portfolio-card { padding:12px; gap:12px; }
+  .portfolio-avatar { width:48px; height:48px; border-radius:12px; }
+  .portfolio-title { font-size:23px; }
+  .portfolio-lead { font-size:14px; }
+  .portfolio-card .cv2-actions .dbtn { min-height:44px; }
+}

@@ -25,3 +25,6 @@ for(const g of d.guilds.filter(g=>g.botName)) assert(g.channels.some(c=>c.name==
 assert(d.projects.find(p=>p.id==="pocketforge").links.some(l=>l.url==="https://github.com/Eandab0t/iOS-Terminal-Research"));
 assert(!d.projects.find(p=>p.id==="ean-hub").links.some(l=>l.url==="https://github.com/Eandab0t/EAN-Hub"));
 assert(!JSON.stringify(d.moreRepos).includes("github.com/Eandab0t/PocketForge"));
+
+assert(d.guilds.find(g=>g.id==="hq").channels.some(c=>c.id==="skills"));
+for(const id of d.owner.professional.selected) { assert(d.projects.some(p=>p.id===id)); assert(d.owner.professional.cases[id]); assert(d.guilds[0].channels.some(c=>c.project===id)); }

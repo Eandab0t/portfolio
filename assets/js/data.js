@@ -640,6 +640,40 @@ window.PORTFOLIO = {
   var research = hub.channels.find(function(c){return c.id==="pocketforge";});
   if(research) {research.name="mobile-research";research.topic=get("pocketforge").tagline;}
   hub.channels.forEach(function(c){if(c.project) {var p=get(c.project);if(p)c.topic=p.tagline;}});
+  // Keep the original channel IDs so previously shared links still work.
+  d.owner.headline = "Building software and connected systems.";
+  d.owner.intro = "I'm Eandab0t, an independent developer focused on practical software, Linux infrastructure, automation and technical research. I learn by building, testing and documenting real projects.";
+  d.owner.professional = {
+    skills: [
+      ["Software engineering","Python, JavaScript and TypeScript; desktop and web tools, Git and automated tests."],
+      ["Infrastructure & networking","Linux, Android/ADB, durable jobs, process supervision and real-time relay systems."],
+      ["Research & optimization","Reproducible runtime experiments, performance measurement, C/C++ WASI and web optimization."],
+      ["Data & integration","SQLite, account linking, backend integrations and access-control workflows."]
+    ],
+    selected: ["fusion-studio","eanhost","proxichat","pocketforge"],
+    cases: {
+      "fusion-studio": {stage:"Public · alpha candidate",problem:"Create DJ mixes and mashups locally on Linux.",approach:"Multitrack arrangement, beat synchronization, loop editing and local export.",evidence:"Public source, Alpha 12 status and documented test limitations."},
+      "eanhost": {stage:"Public · Android beta",problem:"Reuse old Android hardware for supervised workloads.",approach:"Linux control plane, ADB workers, durable jobs, process supervision and an optional TCP fast path with fallback.",evidence:"Public Android repository documents the v1.0.0-beta.1 release."},
+      "proxichat": {stage:"Private · local demo",problem:"Make Discord voice audible according to in-game Minecraft distance.",approach:"Bedrock gain calculation and a Discord relay that mixes audio for nearby players.",evidence:"Public addon listing and an interactive local simulation; production usage not verified."},
+      "pocketforge": {stage:"Public · research",problem:"Determine what software-development workloads a phone can actually run.",approach:"Pinned workloads, repeated trials, matching checksums and explicit failure reporting.",evidence:"Three baseline runs, two 18-stage pilots and a public compatibility matrix."},
+      "ean-hub": {stage:"Private · Phase 0",problem:"Unify heterogeneous Linux and Android device management.",approach:"Documented controller/agent design, enrollment, scheduling, telemetry and trust boundaries.",evidence:"Architecture documentation reviewed; deployed implementation not established."},
+      "webtimize": {stage:"Public · tool suite",problem:"Improve static website delivery and make site audits actionable.",approach:"Independent compressor, browser extension and local inspection tool.",evidence:"Three public repositories with documentation and release distribution instructions."},
+      "blurrys-java-pvp": {stage:"Contributor · private code",problem:"Support account verification and access to a creator's addon previews.",approach:"Verification bot, website, database backend and one shield contribution.",evidence:"Contributor attribution; the addon belongs to Blurry."}
+    }
+  };
+  hub.channels.forEach(function(c){
+    if(c.id==="welcome"){c.name="start-here";c.topic="Professional overview and selected work";c.group="PORTFOLIO";}
+    if(c.id==="about"){c.name="about-me";c.group="PORTFOLIO";}
+    if(c.id==="contact"){c.group="PORTFOLIO";}
+    if(c.id==="projects"){c.group="MORE WORK";c.name="all-projects";}
+    if(c.group==="PLAYGROUND"){c.group="EXPLORE";}
+  });
+  hub.channels.splice(2,0,{id:"skills",name:"skills-and-experience",group:"PORTFOLIO",topic:"Technical skills with project evidence"});
+  var firstShowcase=hub.channels.findIndex(function(c){return c.id==="projects";});
+  hub.channels.splice(firstShowcase,0,
+    {id:"webtimize",name:"webtimize",group:"FEATURED PROJECTS",topic:get("webtimize").tagline,project:"webtimize"},
+    {id:"contributions",name:"contributions",group:"MORE WORK",topic:"Contributor work and attribution",project:"blurrys-java-pvp"});
+  d.welcomeJumps.splice(2,0,{value:"skills",label:"Skills & experience",emoji:"\u{1F6E0}",description:"Technical strengths and evidence"});
   var fusion = d.cameos.find(function(c){return c.id==="fusionstudio";});
   fusion.description=get("fusion-studio").description;
   var proxi=d.cameos.find(function(c){return c.id==="proxichat";});

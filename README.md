@@ -100,3 +100,7 @@ assets/js/pixelfont.js  small 5x7 pixel font for headings
 Applied selected [Vercel Web Interface Guidelines](https://vercel.com/design/guidelines): native hash links, keyboard navigation and modal focus containment, visible focus, 16px mobile inputs, touch targets, finite decoration motion, reserved image space, deferred scripts and lazy nonessential artwork. Browser CI is pinned to Ubuntu 24.04; visual results are required before release. No new runtime dependencies.
 
 Use existing project-owner artwork in assets/img (including the four Deskwell covers). Public visibility alone is not permission to redistribute third-party artwork. The local font directory includes an OFL notice; verify original font provenance before release. Do not import Discord gg sans, game textures, or brand marks without appropriate permission. See [Discord branding](https://discord.com/branding) and [Minecraft usage guidelines](https://www.minecraft.net/en-us/usage-guidelines). Existing visual inspiration is not proof of trademark compliance; a distinctive Ean-owned visual identity is recommended before publication. This is an unofficial portfolio, not affiliated with Discord, Mojang or Microsoft.
+
+## Recruiter overview
+
+The default HQ welcome route is a concise professional profile with featured project links, skills and experience, contact, and a separate interactive area. Existing hash routes remain compatible. Case studies distinguish documented work, public evidence, local demos, private source and release limitations. No new runtime dependencies or external assets.
