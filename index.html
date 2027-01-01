@@ -11,7 +11,11 @@
   <link rel="stylesheet" href="assets/css/landing.css">
   <script>
     // Preserve previously shared channel links without loading the interactive application here.
-    if (/^#\/[a-z0-9-]+\/[a-z0-9-]+$/i.test(location.hash)) location.replace("interactive.html" + location.hash);
+    function followLegacyChannel() {
+      if (/^#\/[a-z0-9-]+\/[a-z0-9-]+$/i.test(location.hash)) location.replace("interactive.html" + location.hash);
+    }
+    addEventListener("hashchange", followLegacyChannel);
+    followLegacyChannel();
   </script>
 </head>
 <body>
@@ -21,9 +25,9 @@
       <nav aria-label="Contact and source"><a href="https://github.com/Eandab0t">GitHub ↗</a><a href="mailto:eandab0t@outlook.com">Contact ↗</a></nav>
     </header>
     <section class="intro" aria-labelledby="headline">
-      <p class="eyebrow"><span></span> INDEPENDENT DEVELOPER</p>
-      <h1 id="headline">I build software.<br><span>And the systems behind it.</span></h1>
-      <p class="summary">Local-first applications, Linux infrastructure, real-time audio and technical research. Built through hands-on development, testing and experimentation.</p>
+      <p class="eyebrow"><span></span> HEY, I’M EANDAB0T.</p>
+      <h1 id="headline">I build software.<br><span>And occasionally overdo it.</span></h1>
+      <p class="summary">I’m an independent developer building local-first apps, Linux infrastructure and real-time systems. This is the boring (but simple) way to see my stuff.</p>
       <div class="skills" aria-label="Technical skills"><span>Python</span><span>JavaScript / TypeScript</span><span>Linux</span><span>Networking</span><span>SQLite</span><span>Git</span></div>
     </section>
     <section class="work" aria-labelledby="selected">
@@ -36,8 +40,8 @@
       </div>
     </section>
     <section class="explore" aria-labelledby="explore-title">
-      <div><h2 id="explore-title">There's more to explore.</h2><p>Project case studies, interactive bot demos and a Minecraft-themed corner.</p></div>
-      <a class="primary" href="interactive.html#/hq/welcome">Enter interactive portfolio <span aria-hidden="true">→</span></a>
+      <div><h2 id="explore-title">Want the fun version?</h2><p>Explore my projects, try the bots, or get lost in the Minecraft corner.</p></div>
+      <a class="primary" href="interactive.html#/hq/welcome">Enter the interactive portfolio <span aria-hidden="true">→</span></a>
     </section>
     <footer><span>Independent portfolio · No tracking</span><a href="interactive.html#/hq/skills">Skills &amp; experience ↗</a></footer>
   </main>

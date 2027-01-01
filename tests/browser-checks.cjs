@@ -14,6 +14,8 @@ fs.mkdirSync('test-results', { recursive: true });
       await page.locator('.primary').waitFor();
       assert.equal(await page.locator('.project').count(),4);
       assert.equal(await page.locator('#app').count(),0);
+      assert.equal(await page.locator('script[src]').count(),0,'landing loaded external application scripts');
+      assert((await page.locator('.summary').textContent()).includes('boring (but simple)'));
       const landing=await page.evaluate(()=>({w:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight,vw:innerWidth,vh:innerHeight}));
       assert(landing.w<=landing.vw+1,'landing horizontal overflow');
       if(label!=='landscape') assert(landing.h<=landing.vh+1,'landing requires scrolling '+JSON.stringify(landing));
@@ -86,8 +88,13 @@ fs.mkdirSync('test-results', { recursive: true });
       await page.screenshot({path:'test-results/'+label+'-project.png'});
       await page.locator('.portfolio-home').click();
       await page.locator('.primary').waitFor();
-      await page.goto(root+'#/hq/fusion-studio');
+      // A root hash change can occur without a document reload.
+      await page.evaluate(()=>location.hash='#/hq/fusion-studio');
       await page.waitForURL('**/interactive.html#/hq/fusion-studio');
+      await page.locator('.portfolio-case').waitFor();
+      // A directly opened legacy URL must work, too.
+      await page.goto(root+'#/hq/pocketforge');
+      await page.waitForURL('**/interactive.html#/hq/pocketforge');
       await page.locator('.portfolio-case').waitFor();
       assert.deepEqual(errors,[],label+' browser errors');
       await page.close();
