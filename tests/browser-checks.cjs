@@ -6,7 +6,7 @@ fs.mkdirSync('test-results', { recursive: true });
 (async () => {
   const browser = await chromium.launch({headless:true});
   try {
-    for (const [label,width,height] of [['desktop',1440,900],['mobile',390,844],['landscape',932,430]]) {
+    for (const [label,width,height] of [['desktop',1440,900],['mobile',390,844],['landscape',932,430],['narrow',320,568]]) {
       const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,reducedMotion:'reduce'});
       const errors=[];
       page.on('pageerror',e=>errors.push(e.message));
@@ -18,10 +18,55 @@ fs.mkdirSync('test-results', { recursive: true });
       assert((await page.locator('.summary').textContent()).includes('boring (but simple)'));
       const landing=await page.evaluate(()=>({w:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight,vw:innerWidth,vh:innerHeight}));
       assert(landing.w<=landing.vw+1,'landing horizontal overflow');
-      if(label!=='landscape') assert(landing.h<=landing.vh+1,'landing requires scrolling '+JSON.stringify(landing));
+      // 320x568 is narrow enough that the landing content may legitimately need vertical scrolling;
+      // landscape is excluded for the same reason. Horizontal overflow stays asserted for every case above.
+      if(label!=='landscape' && label!=='narrow') assert(landing.h<=landing.vh+1,'landing requires scrolling '+JSON.stringify(landing));
       assert(await page.locator('.primary').isVisible());
+      // Local static-server load/network metrics (Navigation + Resource Timing only).
+      // These are a same-origin, single-machine measurement, not production Core Web Vitals, and carry no pass/fail threshold.
+      const metrics=await page.evaluate(()=>{
+        const nav=performance.getEntriesByType('navigation')[0]||{};
+        const res=performance.getEntriesByType('resource').filter(r=>new URL(r.name,location.href).origin===location.origin);
+        const navTransferBytes=nav.transferSize||0;
+        return {
+          responseStart:nav.responseStart,
+          domContentLoaded:nav.domContentLoadedEventEnd,
+          load:nav.loadEventEnd,
+          documentTransferBytes:navTransferBytes,
+          sameOriginRequestCount:1+res.length,
+          sameOriginTransferBytes:navTransferBytes+res.reduce((s,r)=>s+(r.transferSize||0),0),
+          resources:res.map(r=>({name:r.name.replace(location.origin,''),transferSize:r.transferSize||0}))
+        };
+      });
+      // Totals include the main document plus every same-origin subresource; resources lists subresources only.
+      console.log('[local static-server metrics, not production Core Web Vitals] '+label+': '+JSON.stringify({
+        responseStart:metrics.responseStart,
+        domContentLoaded:metrics.domContentLoaded,
+        load:metrics.load,
+        documentTransferBytes:metrics.documentTransferBytes,
+        sameOriginRequestCount:metrics.sameOriginRequestCount,
+        sameOriginTransferBytes:metrics.sameOriginTransferBytes
+      }));
+      if(metrics.resources.length) console.log('[local static-server metrics] '+label+' resources: '+JSON.stringify(metrics.resources));
       await page.screenshot({path:'test-results/'+label+'-landing.png'});
-      await page.locator('.primary').click();
+      if(label==='desktop'){
+        // Genuine keyboard path: reset focus, advance by Tab until the CTA itself is the
+        // focus-visible element, then activate it with Enter. Bounded so a missing/unreachable
+        // CTA fails with a clear assertion instead of looping forever.
+        await page.evaluate(()=>document.activeElement&&document.activeElement.blur());
+        let ctaFocused=false;
+        for (let tabPresses=0; tabPresses<40 && !ctaFocused; tabPresses++) {
+          await page.keyboard.press('Tab');
+          ctaFocused=await page.evaluate(()=>{
+            const cta=document.querySelector('.primary');
+            return !!cta && document.activeElement===cta && cta.matches(':focus-visible');
+          });
+        }
+        assert(ctaFocused,'landing CTA never became the :focus-visible element within 40 Tab presses');
+        await page.keyboard.press('Enter');
+      } else {
+        await page.locator('.primary').click();
+      }
       await page.waitForURL('**/interactive.html#/hq/welcome');
       await page.locator('#hdrTitle').waitFor();
       async function route(guild,channel) {
