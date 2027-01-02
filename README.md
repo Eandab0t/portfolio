@@ -104,3 +104,7 @@ Use existing project-owner artwork in assets/img (including the four Deskwell co
 ## Recruiter overview
 
 The default HQ welcome route is a concise professional profile with featured project links, skills and experience, contact, and a separate interactive area. Existing hash routes remain compatible. Case studies distinguish documented work, public evidence, local demos, private source and release limitations. No new runtime dependencies or external assets.
+
+## Compact landing page
+
+The root index.html is a standalone, responsive, no-application-JavaScript overview. Enter interactive.html for the full chat/Blockyard experience. Previously shared root hash links redirect to the corresponding interactive route. The landing page uses only local project art and system fonts; mobile and desktop viewport checks are included in browser CI.

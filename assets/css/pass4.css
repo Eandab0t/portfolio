@@ -134,3 +134,9 @@ button, .rail-btn, .ch { touch-action: manipulation; }
   .portfolio-lead { font-size:14px; }
   .portfolio-card .cv2-actions .dbtn { min-height:44px; }
 }
+
+/* Compact native escape hatch from the interactive experience. */
+.portfolio-home { text-decoration:none; }
+.portfolio-return { color:inherit;text-decoration:none; }
+.portfolio-return:hover { text-decoration:underline; }
+@media(max-width:400px){.portfolio-home{width:28px}.portfolio-home .ico{width:18px;height:18px}}
